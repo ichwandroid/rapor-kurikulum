@@ -1,0 +1,551 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'ichwan.laruku@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isEducator() {
+      return isAdmin() || (isVerified() && hasUserDoc() && (userRole() == 'guru_kelas' || userRole() == 'guru_mapel' || userRole() == 'admin'));
+    }
+
+    function isWaliKelasOrAdmin() {
+      return isAdmin() || (isVerified() && hasUserDoc() && (userRole() == 'guru_kelas' || userRole() == 'admin'));
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidSchoolSetting(data) {
+      return data.keys().hasAll(['namaSekolah', 'kepalaSekolah', 'tahunAjaran', 'semester', 'updatedAt'])
+        && data.keys().hasOnly([
+          'namaSekolah', 'npsn', 'alamat', 'kelurahan', 'kecamatan', 'kota', 'provinsi',
+          'kodePos', 'telepon', 'email', 'website', 'kepalaSekolah', 'nipKepalaSekolah',
+          'tahunAjaran', 'semester', 'tanggalRapor', 'tempatRapor', 'updatedAt'
+        ])
+        && isNonEmptyString(data.namaSekolah, 120)
+        && (!('npsn' in data) || isBoundedString(data.npsn, 20))
+        && (!('alamat' in data) || isBoundedString(data.alamat, 240))
+        && (!('kelurahan' in data) || isBoundedString(data.kelurahan, 80))
+        && (!('kecamatan' in data) || isBoundedString(data.kecamatan, 80))
+        && (!('kota' in data) || isBoundedString(data.kota, 80))
+        && (!('provinsi' in data) || isBoundedString(data.provinsi, 80))
+        && (!('kodePos' in data) || isBoundedString(data.kodePos, 12))
+        && (!('telepon' in data) || isBoundedString(data.telepon, 30))
+        && (!('email' in data) || isBoundedString(data.email, 120))
+        && (!('website' in data) || isBoundedString(data.website, 120))
+        && isNonEmptyString(data.kepalaSekolah, 120)
+        && (!('nipKepalaSekolah' in data) || isBoundedString(data.nipKepalaSekolah, 40))
+        && isNonEmptyString(data.tahunAjaran, 20)
+        && (data.semester == '1' || data.semester == '2')
+        && (!('tanggalRapor' in data) || isBoundedString(data.tanggalRapor, 60))
+        && (!('tempatRapor' in data) || isBoundedString(data.tempatRapor, 80))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRegistry(data, docId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.uid == docId
+        && isNonEmptyString(data.email, 120)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, docId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'role', 'nip', 'nisn', 'studentId',
+          'assignedClassIds', 'assignedSubjectCodes', 'inviteId', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == docId
+        && isNonEmptyString(data.email, 120)
+        && isNonEmptyString(data.displayName, 120)
+        && (data.role in ['admin', 'guru_kelas', 'guru_mapel', 'siswa'])
+        && (!('nip' in data) || isBoundedString(data.nip, 40))
+        && (!('nisn' in data) || isBoundedString(data.nisn, 30))
+        && (!('studentId' in data) || isBoundedString(data.studentId, 128))
+        && (!('assignedClassIds' in data) || isBoundedStringList(data.assignedClassIds, 12))
+        && (!('assignedSubjectCodes' in data) || isBoundedStringList(data.assignedSubjectCodes, 20))
+        && (!('inviteId' in data) || isBoundedString(data.inviteId, 128))
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoleInvite(data, docId) {
+      return data.keys().hasAll(['id', 'email', 'displayName', 'role', 'createdBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'email', 'displayName', 'role', 'assignedClassIds',
+          'assignedSubjectCodes', 'studentId', 'createdBy', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isNonEmptyString(data.email, 120)
+        && isNonEmptyString(data.displayName, 120)
+        && (data.role in ['admin', 'guru_kelas', 'guru_mapel', 'siswa'])
+        && (!('assignedClassIds' in data) || isBoundedStringList(data.assignedClassIds, 12))
+        && (!('assignedSubjectCodes' in data) || isBoundedStringList(data.assignedSubjectCodes, 20))
+        && (!('studentId' in data) || isBoundedString(data.studentId, 128))
+        && isValidId(data.createdBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchoolClass(data, docId) {
+      return data.keys().hasAll(['id', 'namaKelas', 'fase', 'tingkat', 'waliKelasNama', 'tahunAjaran', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'namaKelas', 'fase', 'tingkat', 'waliKelasUid',
+          'waliKelasNama', 'waliKelasNip', 'tahunAjaran', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isNonEmptyString(data.namaKelas, 40)
+        && (data.fase in ['A', 'B', 'C'])
+        && data.tingkat is number && data.tingkat >= 1 && data.tingkat <= 6
+        && (!('waliKelasUid' in data) || isBoundedString(data.waliKelasUid, 128))
+        && isBoundedString(data.waliKelasNama, 120)
+        && (!('waliKelasNip' in data) || isBoundedString(data.waliKelasNip, 40))
+        && isNonEmptyString(data.tahunAjaran, 20)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubject(data, docId) {
+      return data.keys().hasAll(['id', 'kode', 'nama', 'kelompok', 'urutan', 'tpDescriptions', 'activeClassIds', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'kode', 'nama', 'kelompok', 'urutan',
+          'tpDescriptions', 'activeClassIds', 'guruMapelUids', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isNonEmptyString(data.kode, 30)
+        && isNonEmptyString(data.nama, 120)
+        && (data.kelompok in ['Wajib', 'Seni & Budaya', 'Muatan Lokal'])
+        && data.urutan is number && data.urutan >= 1 && data.urutan <= 50
+        && isBoundedStringList(data.tpDescriptions, 10)
+        && isBoundedStringList(data.activeClassIds, 20)
+        && (!('guruMapelUids' in data) || isBoundedStringList(data.guruMapelUids, 20))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTeacher(data, docId) {
+      return data.keys().hasAll(['id', 'nama', 'email', 'peran', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'uid', 'nama', 'nip', 'email', 'peran', 'kelasIds', 'mapelCodes', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && (!('uid' in data) || isBoundedString(data.uid, 128))
+        && isNonEmptyString(data.nama, 120)
+        && (!('nip' in data) || isBoundedString(data.nip, 40))
+        && isNonEmptyString(data.email, 120)
+        && (data.peran in ['admin', 'guru_kelas', 'guru_mapel'])
+        && (!('kelasIds' in data) || isBoundedStringList(data.kelasIds, 12))
+        && (!('mapelCodes' in data) || isBoundedStringList(data.mapelCodes, 20))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data, docId) {
+      return data.keys().hasAll(['id', 'nis', 'nisn', 'nama', 'jenisKelamin', 'classId', 'namaKelas', 'fase', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'nis', 'nisn', 'nama', 'jenisKelamin', 'tempatLahir', 'tanggalLahir',
+          'agama', 'pendidikanSebelumnya', 'alamat', 'namaAyah', 'namaIbu',
+          'pekerjaanAyah', 'pekerjaanIbu', 'alamatOrtu', 'namaWali', 'pekerjaanWali',
+          'classId', 'namaKelas', 'fase', 'userEmail', 'studentUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isNonEmptyString(data.nis, 30)
+        && isNonEmptyString(data.nisn, 30)
+        && isNonEmptyString(data.nama, 120)
+        && (data.jenisKelamin in ['L', 'P'])
+        && (!('tempatLahir' in data) || isBoundedString(data.tempatLahir, 80))
+        && (!('tanggalLahir' in data) || isBoundedString(data.tanggalLahir, 40))
+        && (!('agama' in data) || isBoundedString(data.agama, 40))
+        && (!('pendidikanSebelumnya' in data) || isBoundedString(data.pendidikanSebelumnya, 100))
+        && (!('alamat' in data) || isBoundedString(data.alamat, 240))
+        && (!('namaAyah' in data) || isBoundedString(data.namaAyah, 120))
+        && (!('namaIbu' in data) || isBoundedString(data.namaIbu, 120))
+        && (!('pekerjaanAyah' in data) || isBoundedString(data.pekerjaanAyah, 80))
+        && (!('pekerjaanIbu' in data) || isBoundedString(data.pekerjaanIbu, 80))
+        && (!('alamatOrtu' in data) || isBoundedString(data.alamatOrtu, 240))
+        && (!('namaWali' in data) || isBoundedString(data.namaWali, 120))
+        && (!('pekerjaanWali' in data) || isBoundedString(data.pekerjaanWali, 80))
+        && isValidId(data.classId)
+        && isNonEmptyString(data.namaKelas, 40)
+        && (data.fase in ['A', 'B', 'C'])
+        && (!('userEmail' in data) || isBoundedString(data.userEmail, 120))
+        && (!('studentUid' in data) || isBoundedString(data.studentUid, 128))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(data, docId) {
+      return data.keys().hasAll([
+          'id', 'studentId', 'classId', 'subjectCode', 'tahunAjaran', 'semester',
+          'tpScores', 'sasScore', 'nilaiAkhir', 'teacherUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'studentId', 'studentEmail', 'studentUid', 'classId', 'subjectCode', 'tahunAjaran', 'semester',
+          'tpScores', 'sasScore', 'nilaiAkhir', 'deskripsiTertinggi',
+          'deskripsiPerluBimbingan', 'teacherUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.studentId)
+        && (!('studentEmail' in data) || isBoundedString(data.studentEmail, 120))
+        && (!('studentUid' in data) || isBoundedString(data.studentUid, 128))
+        && isValidId(data.classId)
+        && isNonEmptyString(data.subjectCode, 30)
+        && isNonEmptyString(data.tahunAjaran, 20)
+        && (data.semester in ['1', '2'])
+        && data.tpScores is list && data.tpScores.size() <= 10
+        && (data.tpScores.size() == 0 || (data.tpScores[0] is number && data.tpScores[0] >= -1 && data.tpScores[0] <= 100))
+        && data.sasScore is number && data.sasScore >= -1 && data.sasScore <= 100
+        && data.nilaiAkhir is number && data.nilaiAkhir >= 0 && data.nilaiAkhir <= 100
+        && (!('deskripsiTertinggi' in data) || isBoundedString(data.deskripsiTertinggi, 600))
+        && (!('deskripsiPerluBimbingan' in data) || isBoundedString(data.deskripsiPerluBimbingan, 600))
+        && isValidId(data.teacherUid)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHomeroomRecord(data, docId) {
+      return data.keys().hasAll([
+          'id', 'studentId', 'classId', 'tahunAjaran', 'semester',
+          'sakit', 'izin', 'alpha', 'ekstrakurikuler', 'waliKelasUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'studentId', 'studentEmail', 'studentUid', 'classId', 'tahunAjaran', 'semester',
+          'sakit', 'izin', 'alpha', 'catatanWaliKelas', 'keputusanNaikKelas',
+          'ekstrakurikuler', 'waliKelasUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.studentId)
+        && (!('studentEmail' in data) || isBoundedString(data.studentEmail, 120))
+        && (!('studentUid' in data) || isBoundedString(data.studentUid, 128))
+        && isValidId(data.classId)
+        && isNonEmptyString(data.tahunAjaran, 20)
+        && (data.semester in ['1', '2'])
+        && data.sakit is number && data.sakit >= 0 && data.sakit <= 180
+        && data.izin is number && data.izin >= 0 && data.izin <= 180
+        && data.alpha is number && data.alpha >= 0 && data.alpha <= 180
+        && (!('catatanWaliKelas' in data) || isBoundedString(data.catatanWaliKelas, 1000))
+        && (!('keputusanNaikKelas' in data) || isBoundedString(data.keputusanNaikKelas, 120))
+        && data.ekstrakurikuler is list && data.ekstrakurikuler.size() <= 6
+        && (data.ekstrakurikuler.size() == 0 || data.ekstrakurikuler[0] is map)
+        && isValidId(data.waliKelasUid)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTenantFirebaseConfig(cfg) {
+      return cfg is map
+        && cfg.keys().hasAll(['apiKey', 'authDomain', 'projectId', 'appId'])
+        && cfg.keys().hasOnly([
+          'apiKey', 'authDomain', 'projectId', 'storageBucket',
+          'messagingSenderId', 'appId', 'firestoreDatabaseId'
+        ])
+        && isNonEmptyString(cfg.apiKey, 120)
+        && isNonEmptyString(cfg.authDomain, 160)
+        && isNonEmptyString(cfg.projectId, 120)
+        && isNonEmptyString(cfg.appId, 160)
+        && (!('storageBucket' in cfg) || isBoundedString(cfg.storageBucket, 160))
+        && (!('messagingSenderId' in cfg) || isBoundedString(cfg.messagingSenderId, 40))
+        && (!('firestoreDatabaseId' in cfg) || isBoundedString(cfg.firestoreDatabaseId, 128));
+    }
+
+    function isValidSchoolTenant(data, docId) {
+      return data.keys().hasAll([
+          'id', 'schoolCode', 'namaSekolah', 'status', 'expiresAt', 'firebaseConfig', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'schoolCode', 'namaSekolah', 'npsn', 'kota', 'status',
+          'expiresAt', 'planLabel', 'firebaseConfig', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.schoolCode)
+        && data.schoolCode == docId
+        && isNonEmptyString(data.namaSekolah, 120)
+        && (!('npsn' in data) || isBoundedString(data.npsn, 20))
+        && (!('kota' in data) || isBoundedString(data.kota, 80))
+        && (data.status in ['active', 'suspended'])
+        && isNonEmptyString(data.expiresAt, 20)
+        && (!('planLabel' in data) || isBoundedString(data.planLabel, 40))
+        && isValidTenantFirebaseConfig(data.firebaseConfig)
+        && data.updatedAt is timestamp;
+    }
+
+    match /schoolSettings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if isAdmin() || isEducator();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidSchoolSetting(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidSchoolSetting(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidAdminRegistry(incoming(), uid)
+        && incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(uid) && incoming().role == 'siswa') ||
+          (isOwner(uid)
+            && ('inviteId' in incoming())
+            && isValidId(incoming().inviteId)
+            && exists(/databases/$(database)/documents/roleInvites/$(incoming().inviteId))
+            && get(/databases/$(database)/documents/roleInvites/$(incoming().inviteId)).data.email == request.auth.token.email
+            && get(/databases/$(database)/documents/roleInvites/$(incoming().inviteId)).data.role == incoming().role)
+        );
+      allow update: if isVerified()
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(uid)
+            && incoming().role == existing().role
+            && incoming().isActive == existing().isActive
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    match /roleInvites/{inviteId} {
+      allow get: if isValidId(inviteId) && (isAdmin() || (isVerified() && existing().email == request.auth.token.email));
+      allow list: if isAdmin() || (isVerified() && resource.data.email == request.auth.token.email);
+      allow create: if isAdmin()
+        && isValidId(inviteId)
+        && isValidRoleInvite(incoming(), inviteId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(inviteId)
+        && isValidRoleInvite(incoming(), inviteId)
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(inviteId);
+    }
+
+    match /classes/{classId} {
+      allow get: if isSignedIn() && isValidId(classId);
+      allow list: if isAdmin() || isEducator() || (isSignedIn() && resource.data.tahunAjaran != '');
+      allow create: if isAdmin()
+        && isValidId(classId)
+        && isValidSchoolClass(incoming(), classId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(classId)
+        && isValidSchoolClass(incoming(), classId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(classId);
+    }
+
+    match /subjects/{subjectId} {
+      allow get: if isSignedIn() && isValidId(subjectId);
+      allow list: if isAdmin() || isEducator() || (isSignedIn() && resource.data.urutan >= 1);
+      allow create: if isAdmin()
+        && isValidId(subjectId)
+        && isValidSubject(incoming(), subjectId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(subjectId)
+        && isValidSubject(incoming(), subjectId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(subjectId);
+    }
+
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (isAdmin() || (isVerified() && existing().email == request.auth.token.email));
+      allow list: if isAdmin() || (isVerified() && resource.data.email == request.auth.token.email);
+      allow create: if isAdmin()
+        && isValidId(teacherId)
+        && isValidTeacher(incoming(), teacherId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(teacherId)
+        && isValidTeacher(incoming(), teacherId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(teacherId);
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isAdmin() ||
+        isEducator() ||
+        (isVerified() && (existing().studentUid == request.auth.uid || existing().userEmail == request.auth.token.email))
+      );
+      allow list: if isAdmin() || isEducator() || (isVerified() && (resource.data.studentUid == request.auth.uid || resource.data.userEmail == request.auth.token.email));
+      allow create: if isAdmin()
+        && isValidId(studentId)
+        && isValidStudent(incoming(), studentId)
+        && exists(/databases/$(database)/documents/classes/$(incoming().classId))
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(studentId)
+        && isValidStudent(incoming(), studentId)
+        && incoming().id == existing().id
+        && exists(/databases/$(database)/documents/classes/$(incoming().classId))
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    match /assessments/{assessmentId} {
+      allow get: if isValidId(assessmentId) && (
+        isAdmin() ||
+        isEducator() ||
+        (isVerified() && (existing().studentUid == request.auth.uid || existing().studentEmail == request.auth.token.email))
+      );
+      allow list: if isAdmin() || isEducator() || (isVerified() && (resource.data.studentUid == request.auth.uid || resource.data.studentEmail == request.auth.token.email));
+      allow create: if isEducator()
+        && isValidId(assessmentId)
+        && isValidAssessment(incoming(), assessmentId)
+        && incoming().teacherUid == request.auth.uid
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId))
+        && exists(/databases/$(database)/documents/classes/$(incoming().classId))
+        && incoming().updatedAt == request.time;
+      allow update: if isEducator()
+        && isValidId(assessmentId)
+        && isValidAssessment(incoming(), assessmentId)
+        && incoming().id == existing().id
+        && incoming().studentId == existing().studentId
+        && incoming().classId == existing().classId
+        && incoming().subjectCode == existing().subjectCode
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().teacherUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'tpScores', 'sasScore', 'nilaiAkhir', 'deskripsiTertinggi',
+              'deskripsiPerluBimbingan', 'studentEmail', 'studentUid', 'teacherUid', 'updatedAt'
+            ]))
+        );
+      allow delete: if isAdmin() && isValidId(assessmentId);
+    }
+
+    match /homeroomRecords/{recordId} {
+      allow get: if isValidId(recordId) && (
+        isAdmin() ||
+        isEducator() ||
+        (isVerified() && (existing().studentUid == request.auth.uid || existing().studentEmail == request.auth.token.email))
+      );
+      allow list: if isAdmin() || isEducator() || (isVerified() && (resource.data.studentUid == request.auth.uid || resource.data.studentEmail == request.auth.token.email));
+      allow create: if isWaliKelasOrAdmin()
+        && isValidId(recordId)
+        && isValidHomeroomRecord(incoming(), recordId)
+        && incoming().waliKelasUid == request.auth.uid
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId))
+        && exists(/databases/$(database)/documents/classes/$(incoming().classId))
+        && incoming().updatedAt == request.time;
+      allow update: if isWaliKelasOrAdmin()
+        && isValidId(recordId)
+        && isValidHomeroomRecord(incoming(), recordId)
+        && incoming().id == existing().id
+        && incoming().studentId == existing().studentId
+        && incoming().classId == existing().classId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().waliKelasUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'sakit', 'izin', 'alpha', 'catatanWaliKelas',
+              'keputusanNaikKelas', 'ekstrakurikuler', 'studentEmail', 'studentUid', 'waliKelasUid', 'updatedAt'
+            ]))
+        );
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /schoolTenants/{schoolCode} {
+      allow get: if isValidId(schoolCode);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(schoolCode)
+        && isValidSchoolTenant(incoming(), schoolCode)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(schoolCode)
+        && isValidSchoolTenant(incoming(), schoolCode)
+        && incoming().id == existing().id
+        && incoming().schoolCode == existing().schoolCode
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(schoolCode);
+    }
+  }
+}
