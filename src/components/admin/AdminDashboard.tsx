@@ -10,6 +10,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Server,
   Trash2,
   Upload,
   UserCheck,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
+import { DapodikSyncModal } from './DapodikSyncModal';
 import {
   downloadStudentsTemplateExcel,
   exportClassesExcel,
@@ -103,6 +105,7 @@ export function AdminDashboard({
 
   // Modals
   const [studentModalOpen, setStudentModalOpen] = useState(false);
+  const [dapodikModalOpen, setDapodikModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [importStudentModalOpen, setImportStudentModalOpen] = useState(false);
   const [importStudentFile, setImportStudentFile] = useState<File | null>(null);
@@ -343,6 +346,14 @@ export function AdminDashboard({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDapodikModalOpen(true)}
+          >
+            <Server className="h-4 w-4" />
+            Tarik Data Dapodik
+          </Button>
           <Button
             variant={students.length === 0 ? 'default' : 'outline'}
             onClick={handleSeedMaster}
@@ -1847,6 +1858,12 @@ export function AdminDashboard({
           </div>
         </DialogContent>
       </Dialog>
+      <DapodikSyncModal
+        open={dapodikModalOpen}
+        onOpenChange={setDapodikModalOpen}
+        schoolSetting={schoolSetting}
+        onRefresh={onRefresh}
+      />
     </div>
   );
 }
