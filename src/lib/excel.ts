@@ -158,7 +158,7 @@ export async function parseStudentsExcel(
   const wb = XLSX.read(buf);
   const sheet = wb.Sheets[wb.SheetNames[0]];
   if (!sheet) {
-    throw new Error('Sheet pertama pada file Excel tidak ditemukan.');
+    throw new Error('Sheet pertama pada file spreadsheet tidak ditemukan.');
   }
   const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
 

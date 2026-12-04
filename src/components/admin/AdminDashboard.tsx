@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Database,
   Download,
   FileSpreadsheet,
   FileText,
@@ -44,7 +43,6 @@ import {
   saveStudentsBatch,
   saveSubject,
   saveTeacher,
-  seedMasterDataSDAnakSaleh,
 } from '../../services/raporService';
 import {
   FaseKurikulum,
@@ -69,6 +67,7 @@ import {
 } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Select } from '../ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
 
@@ -94,7 +93,6 @@ export function AdminDashboard({
   onPreviewRapor,
 }: AdminDashboardProps) {
   const { user } = useAuth();
-  const [seeding, setSeeding] = useState(false);
   const [savingSetting, setSavingSetting] = useState(false);
   const [settingForm, setSettingForm] = useState<SchoolSetting>(schoolSetting);
   useEffect(() => {
@@ -136,20 +134,6 @@ export function AdminDashboard({
   const classExcelRef = useRef<HTMLInputElement>(null);
   const teacherExcelRef = useRef<HTMLInputElement>(null);
   const subjectExcelRef = useRef<HTMLInputElement>(null);
-
-  const handleSeedMaster = async () => {
-    if (!user) return;
-    setSeeding(true);
-    try {
-      await seedMasterDataSDAnakSaleh(user.uid);
-      await onRefresh();
-      toast.success('Data master & contoh (Fase A, B, dan C) berhasil diinisialisasi ke Firestore.');
-    } catch {
-      toast.error('Gagal menginisialisasi data master.');
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const handleSaveSetting = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,7 +238,7 @@ export function AdminDashboard({
     } catch (err) {
       setParsedImportStudents([]);
       setImportStudentError(
-        err instanceof Error ? err.message : 'Format file Excel siswa tidak valid.'
+        err instanceof Error ? err.message : 'Format file spreadsheet siswa tidak valid.'
       );
     }
   };
@@ -272,7 +256,7 @@ export function AdminDashboard({
     try {
       await saveStudentsBatch(parsedImportStudents);
       await onRefresh();
-      toast.success(`${parsedImportStudents.length} data siswa berhasil diimpor dari Excel.`);
+      toast.success(`${parsedImportStudents.length} data siswa berhasil diimpor.`);
       setImportStudentModalOpen(false);
       resetImportStudentState();
     } catch {
@@ -293,7 +277,7 @@ export function AdminDashboard({
       await onRefresh();
       toast.success(`${parsed.length} data kelas berhasil diimpor.`);
     } catch {
-      toast.error('Format file Excel kelas tidak valid.');
+      toast.error('Format file spreadsheet kelas tidak valid.');
     } finally {
       e.target.value = '';
     }
@@ -310,7 +294,7 @@ export function AdminDashboard({
       await onRefresh();
       toast.success(`${parsed.length} data guru berhasil diimpor.`);
     } catch {
-      toast.error('Format file Excel guru tidak valid.');
+      toast.error('Format file spreadsheet guru tidak valid.');
     } finally {
       e.target.value = '';
     }
@@ -327,7 +311,7 @@ export function AdminDashboard({
       await onRefresh();
       toast.success(`${parsed.length} mata pelajaran berhasil diimpor.`);
     } catch {
-      toast.error('Format file Excel mapel tidak valid.');
+      toast.error('Format file spreadsheet mapel tidak valid.');
     } finally {
       e.target.value = '';
     }
@@ -342,25 +326,17 @@ export function AdminDashboard({
             Dashboard Administrator Rapor
           </h1>
           <p className="text-sm text-slate-500">
-            Kelola master data siswa, rombongan belajar, guru, mapping 12 mata pelajaran Kurikulum , dan import/export Excel.
+            Kelola master data siswa, rombongan belajar, guru, mapping 12 mata pelajaran Kurikulum, dan import/export spreadsheet.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             type="button"
-            variant="outline"
+            variant={students.length === 0 ? 'default' : 'outline'}
             onClick={() => setDapodikModalOpen(true)}
           >
             <Server className="h-4 w-4" />
             Tarik Data Dapodik
-          </Button>
-          <Button
-            variant={students.length === 0 ? 'default' : 'outline'}
-            onClick={handleSeedMaster}
-            disabled={seeding}
-          >
-            <Database className="h-4 w-4" />
-            {seeding ? 'Menginisialisasi...' : 'Inisialisasi Data Contoh'}
           </Button>
         </div>
       </div>
@@ -397,13 +373,13 @@ export function AdminDashboard({
         </div>
       </div>
 
-      <Tabs defaultValue="siswa" className="space-y-4">
+      <Tabs defaultValue="sekolah" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="siswa">Data Siswa</TabsTrigger>
+          <TabsTrigger value="sekolah">Identitas Sekolah</TabsTrigger>
+          <TabsTrigger value="guru">Guru &amp; Akses Peran</TabsTrigger>
           <TabsTrigger value="kelas">Kelas &amp; Wali Kelas</TabsTrigger>
           <TabsTrigger value="mapel">Mapping Mapel &amp; TP</TabsTrigger>
-          <TabsTrigger value="guru">Guru &amp; Akses Peran</TabsTrigger>
-          <TabsTrigger value="sekolah">Identitas Sekolah</TabsTrigger>
+          <TabsTrigger value="siswa">Data Siswa</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: SISWA */}
@@ -420,11 +396,11 @@ export function AdminDashboard({
                     className="pl-9"
                   />
                 </div>
-                <select
+                <Select
                   aria-label="Filter Kelas"
+                  wrapperClassName="w-full sm:w-auto sm:min-w-[200px]"
                   value={filterClassId}
                   onChange={(e) => setFilterClassId(e.target.value)}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800"
                 >
                   <option value="ALL">Semua Kelas</option>
                   {classes.map((c) => (
@@ -432,7 +408,7 @@ export function AdminDashboard({
                       Kelas {c.namaKelas} (Fase {c.fase})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -442,7 +418,7 @@ export function AdminDashboard({
                   onClick={openImportStudentModal}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Import Excel
+                  Import Data
                 </Button>
                 <Button
                   variant="outline"
@@ -450,7 +426,7 @@ export function AdminDashboard({
                   onClick={() => exportStudentsExcel(students)}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Export Excel
+                  Export Data
                 </Button>
                 <Button size="sm" onClick={openNewStudent}>
                   <Plus className="h-3.5 w-3.5" />
@@ -475,7 +451,7 @@ export function AdminDashboard({
                   {filteredStudents.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
-                        Belum ada data peserta didik. Klik &ldquo;Inisialisasi Data Contoh&rdquo; atau impor file Excel.
+                        Belum ada data peserta didik. Klik &ldquo;Tarik Data Dapodik&rdquo;, &ldquo;Tambah Siswa&rdquo;, atau impor file spreadsheet.
                       </td>
                     </tr>
                   ) : (
@@ -567,7 +543,7 @@ export function AdminDashboard({
                   onClick={() => classExcelRef.current?.click()}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Import Excel
+                  Import Data
                 </Button>
                 <Button
                   variant="outline"
@@ -575,7 +551,7 @@ export function AdminDashboard({
                   onClick={() => exportClassesExcel(classes)}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Export Excel
+                  Export Data
                 </Button>
                 <Button
                   size="sm"
@@ -686,7 +662,7 @@ export function AdminDashboard({
                   onClick={() => subjectExcelRef.current?.click()}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Import Excel
+                  Import Data
                 </Button>
                 <Button
                   variant="outline"
@@ -694,7 +670,7 @@ export function AdminDashboard({
                   onClick={() => exportSubjectsExcel(subjects)}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Export Excel
+                  Export Data
                 </Button>
                 <Button
                   size="sm"
@@ -814,7 +790,7 @@ export function AdminDashboard({
                   onClick={() => teacherExcelRef.current?.click()}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Import Excel
+                  Import Data
                 </Button>
                 <Button
                   variant="outline"
@@ -822,7 +798,7 @@ export function AdminDashboard({
                   onClick={() => exportTeachersExcel(teachers)}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Export Excel
+                  Export Data
                 </Button>
                 <Button
                   size="sm"
@@ -1022,7 +998,7 @@ export function AdminDashboard({
               </div>
               <div className="space-y-1.5">
                 <Label>Semester Aktif</Label>
-                <select
+                <Select
                   value={settingForm.semester}
                   onChange={(e) =>
                     setSettingForm({
@@ -1030,11 +1006,10 @@ export function AdminDashboard({
                       semester: e.target.value as SemesterCode,
                     })
                   }
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                 >
                   <option value="1">1 (Ganjil)</option>
                   <option value="2">2 (Genap)</option>
-                </select>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label>Nama Kepala Sekolah</Label>
@@ -1128,19 +1103,18 @@ export function AdminDashboard({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Kelas</Label>
-                  <select
+                  <Select
                     value={editingStudent.classId}
                     onChange={(e) =>
                       setEditingStudent({ ...editingStudent, classId: e.target.value })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.namaKelas} (Fase {c.fase})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>NIS</Label>
@@ -1162,7 +1136,7 @@ export function AdminDashboard({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Jenis Kelamin</Label>
-                  <select
+                  <Select
                     value={editingStudent.jenisKelamin}
                     onChange={(e) =>
                       setEditingStudent({
@@ -1170,11 +1144,10 @@ export function AdminDashboard({
                         jenisKelamin: e.target.value === 'P' ? 'P' : 'L',
                       })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     <option value="L">Laki-laki</option>
                     <option value="P">Perempuan</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Email Akun Siswa / Orang Tua (Opsional)</Label>
@@ -1293,7 +1266,7 @@ export function AdminDashboard({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Fase Kurikulum </Label>
-                  <select
+                  <Select
                     value={editingClass.fase}
                     onChange={(e) =>
                       setEditingClass({
@@ -1301,12 +1274,11 @@ export function AdminDashboard({
                         fase: e.target.value as FaseKurikulum,
                       })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     <option value="A">Fase A (Kelas 1–2)</option>
                     <option value="B">Fase B (Kelas 3–4)</option>
                     <option value="C">Fase C (Kelas 5–6)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Nama Wali Kelas</Label>
@@ -1389,7 +1361,7 @@ export function AdminDashboard({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Peran</Label>
-                  <select
+                  <Select
                     value={editingTeacher.peran}
                     onChange={(e) =>
                       setEditingTeacher({
@@ -1397,12 +1369,11 @@ export function AdminDashboard({
                         peran: e.target.value as Teacher['peran'],
                       })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     <option value="guru_mapel">Guru Mata Pelajaran</option>
                     <option value="guru_kelas">Wali Kelas</option>
                     <option value="admin">Administrator</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -1474,7 +1445,7 @@ export function AdminDashboard({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Kelompok</Label>
-                  <select
+                  <Select
                     value={editingSubject.kelompok}
                     onChange={(e) =>
                       setEditingSubject({
@@ -1482,12 +1453,11 @@ export function AdminDashboard({
                         kelompok: e.target.value as SubjectGroup,
                       })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     <option value="Wajib">Wajib</option>
                     <option value="Seni & Budaya">Seni &amp; Budaya</option>
                     <option value="Muatan Lokal">Muatan Lokal</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Urutan Rapor</Label>
@@ -1606,18 +1576,17 @@ export function AdminDashboard({
             </div>
             <div className="space-y-1.5">
               <Label>Peran Sistem</Label>
-              <select
+              <Select
                 value={inviteForm.role}
                 onChange={(e) =>
                   setInviteForm({ ...inviteForm, role: e.target.value as UserRole })
                 }
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
               >
                 <option value="guru_mapel">Guru Mata Pelajaran</option>
                 <option value="guru_kelas">Wali Kelas</option>
                 <option value="siswa">Peserta Didik / Orang Tua</option>
                 <option value="admin">Administrator</option>
-              </select>
+              </Select>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setInviteModalOpen(false)}>
@@ -1632,7 +1601,7 @@ export function AdminDashboard({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL: IMPORT DATA SISWA EXCEL */}
+      {/* MODAL: IMPORT DATA SISWA */}
       <Dialog
         open={importStudentModalOpen}
         onOpenChange={(open) => {
@@ -1642,9 +1611,9 @@ export function AdminDashboard({
       >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Import Data Siswa (Excel)</DialogTitle>
+            <DialogTitle>Import Data Siswa (.xlsx)</DialogTitle>
             <DialogDescription>
-              Unduh file template resmi, lengkapi data peserta didik, lalu unggah file Excel pada area di bawah ini.
+              Unduh file template resmi, lengkapi data peserta didik, lalu unggah file spreadsheet (.xlsx/.xls) pada area di bawah ini.
             </DialogDescription>
           </DialogHeader>
 
@@ -1655,13 +1624,13 @@ export function AdminDashboard({
                 <div>
                   <p className="font-semibold">Data kelas masih kosong</p>
                   <p className="text-amber-800 mt-0.5">
-                    Tambahkan minimal 1 rombongan belajar di tab &ldquo;Kelas &amp; Wali Kelas&rdquo; atau klik &ldquo;Inisialisasi Data Contoh&rdquo; sebelum mengimpor data siswa.
+                    Tambahkan minimal 1 rombongan belajar di tab &ldquo;Kelas &amp; Wali Kelas&rdquo; atau jalankan &ldquo;Tarik Data Dapodik&rdquo; sebelum mengimpor data siswa.
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Bagian 1: Template Excel */}
+            {/* Bagian 1: Template Spreadsheet */}
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -1693,7 +1662,7 @@ export function AdminDashboard({
             {/* Bagian 2: Letak Upload File */}
             <div className="space-y-2">
               <Label className="text-sm font-semibold text-slate-900">
-                2. Unggah File Excel Data Siswa
+                2. Unggah File Data Siswa
               </Label>
 
               <input

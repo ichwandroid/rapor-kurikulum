@@ -11,15 +11,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import {
-  buildSampleAssessments,
-  buildSampleHomeroomRecords,
-  DEFAULT_SCHOOL_SETTING,
-  MASTER_CLASSES,
-  MASTER_STUDENTS,
-  MASTER_SUBJECTS,
-  MASTER_TEACHERS,
-} from '../lib/seedData';
+import { DEFAULT_SCHOOL_SETTING } from '../lib/seedData';
 import { clampNumber, clampString, sanitizeId } from '../lib/utils';
 import {
   Assessment,
@@ -489,99 +481,5 @@ export async function updateUserRoleByAdmin(profile: UserProfile): Promise<void>
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
-  }
-}
-
-export async function seedMasterDataSDAnakSaleh(adminUid: string): Promise<void> {
-  // Batch 1: School settings, classes, subjects, and teachers must commit first
-  // so Firestore security rules' exists() checks on students/assessments succeed.
-  try {
-    const batch1 = writeBatch(db);
-
-    batch1.set(doc(db, 'schoolSettings', 'active'), {
-      ...DEFAULT_SCHOOL_SETTING,
-      updatedAt: serverTimestamp(),
-    });
-
-    for (const cls of MASTER_CLASSES) {
-      batch1.set(doc(db, 'classes', cls.id), {
-        ...cls,
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    for (const sub of MASTER_SUBJECTS) {
-      batch1.set(doc(db, 'subjects', sub.id), {
-        ...sub,
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    for (const t of MASTER_TEACHERS) {
-      batch1.set(doc(db, 'teachers', t.id), {
-        ...t,
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    await batch1.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'seedMasterData/batch1_master');
-  }
-
-  // Batch 2: Students (depends on classes existing in Firestore)
-  const STUDENT_BATCH_SIZE = 10;
-  try {
-    for (let i = 0; i < MASTER_STUDENTS.length; i += STUDENT_BATCH_SIZE) {
-      const chunk = MASTER_STUDENTS.slice(i, i + STUDENT_BATCH_SIZE);
-      const batch2 = writeBatch(db);
-      for (const stu of chunk) {
-        batch2.set(doc(db, 'students', stu.id), {
-          ...stu,
-          updatedAt: serverTimestamp(),
-        });
-      }
-      await batch2.commit();
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'seedMasterData/batch2_students');
-  }
-
-  // Batch 3: Assessments & Homeroom records (depends on classes and students existing)
-  // Firestore limits multi-document batches to 20 unique get()/exists() rule lookups per batch.
-  // Grouping by max 6 students per batch keeps unique student+class exists() lookups <= 12.
-  try {
-    const assessments = buildSampleAssessments(adminUid);
-    const homeroomRecords = buildSampleHomeroomRecords(adminUid);
-    const STUDENTS_PER_GRADE_BATCH = 6;
-
-    for (let i = 0; i < MASTER_STUDENTS.length; i += STUDENTS_PER_GRADE_BATCH) {
-      const studentSliceIds = new Set(
-        MASTER_STUDENTS.slice(i, i + STUDENTS_PER_GRADE_BATCH).map((s) => s.id)
-      );
-      const batch3 = writeBatch(db);
-
-      for (const a of assessments) {
-        if (studentSliceIds.has(a.studentId)) {
-          batch3.set(doc(db, 'assessments', a.id), {
-            ...a,
-            updatedAt: serverTimestamp(),
-          });
-        }
-      }
-
-      for (const hr of homeroomRecords) {
-        if (studentSliceIds.has(hr.studentId)) {
-          batch3.set(doc(db, 'homeroomRecords', hr.id), {
-            ...hr,
-            updatedAt: serverTimestamp(),
-          });
-        }
-      }
-
-      await batch3.commit();
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'seedMasterData/batch3_grades');
   }
 }

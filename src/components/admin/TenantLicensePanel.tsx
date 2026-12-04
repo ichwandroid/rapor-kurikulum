@@ -36,6 +36,7 @@ import {
 } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Select } from '../ui/select';
 import { Textarea } from '../ui/textarea';
 
 function createEmptyTenant(): SchoolTenant {
@@ -272,19 +273,19 @@ export function TenantLicensePanel() {
               className="pl-9"
             />
           </div>
-          <select
+          <Select
             aria-label="Filter Status Lisensi"
+            wrapperClassName="w-full sm:w-auto sm:min-w-[200px]"
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(e.target.value as 'ALL' | 'active' | 'suspended' | 'expired')
             }
-            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800"
           >
             <option value="ALL">Semua Status ({tenants.length})</option>
             <option value="active">Aktif ({activeCount})</option>
             <option value="suspended">Ditangguhkan</option>
             <option value="expired">Kadaluarsa</option>
-          </select>
+          </Select>
         </div>
 
         {/* Table */}
@@ -497,7 +498,7 @@ export function TenantLicensePanel() {
                 </div>
                 <div className="space-y-1.5">
                   <Label>Status Lisensi</Label>
-                  <select
+                  <Select
                     value={editing.status}
                     onChange={(e) =>
                       setEditing({
@@ -505,11 +506,10 @@ export function TenantLicensePanel() {
                         status: e.target.value === 'suspended' ? 'suspended' : 'active',
                       })
                     }
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   >
                     <option value="active">Aktif (Diizinkan Mengakses)</option>
                     <option value="suspended">Ditangguhkan (Blokir Akses)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Berlaku Sampai (YYYY-MM-DD)</Label>

@@ -17,6 +17,7 @@ import {
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Select } from '../ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
 
@@ -197,18 +198,19 @@ export function WaliKelasDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          <Select
             aria-label="Pilih Kelas Wali"
+            wrapperClassName="w-full sm:w-auto sm:min-w-[230px]"
+            className="font-medium"
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900"
           >
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 Kelas {c.namaKelas} · {c.waliKelasNama}
               </option>
             ))}
-          </select>
+          </Select>
 
           {activeClass && (
             <Button
@@ -225,7 +227,7 @@ export function WaliKelasDashboard({
               }
             >
               <Download className="h-3.5 w-3.5" />
-              Export Leger Excel
+              Export Leger
             </Button>
           )}
         </div>
@@ -382,18 +384,17 @@ export function WaliKelasDashboard({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5 flex-1 max-w-md">
                 <Label htmlFor="ekskul-student">Pilih Peserta Didik</Label>
-                <select
+                <Select
                   id="ekskul-student"
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                 >
                   {classStudents.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.nama} (NIS {s.nis})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={addEkskul} disabled={!activeDraft}>
@@ -439,7 +440,7 @@ export function WaliKelasDashboard({
                       </div>
                       <div className="sm:col-span-2 space-y-1">
                         <Label>Predikat</Label>
-                        <select
+                        <Select
                           value={ek.predikat}
                           onChange={(e) => {
                             const next = [...activeDraft.ekstrakurikuler];
@@ -449,12 +450,11 @@ export function WaliKelasDashboard({
                               [selectedStudentId]: { ...activeDraft, ekstrakurikuler: next },
                             }));
                           }}
-                          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm"
                         >
                           <option value="Sangat Baik">Sangat Baik</option>
                           <option value="Baik">Baik</option>
                           <option value="Cukup">Cukup</option>
-                        </select>
+                        </Select>
                       </div>
                       <div className="sm:col-span-5 space-y-1">
                         <Label>Keterangan</Label>

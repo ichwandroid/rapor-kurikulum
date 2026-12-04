@@ -57,6 +57,7 @@ export function LoginView() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [providerHelpNeeded, setProviderHelpNeeded] = useState(false);
+  const [unauthorizedDomainHost, setUnauthorizedDomainHost] = useState<string | null>(null);
 
   const schoolDisplayName = activeTenant?.namaSekolah || 'Sistem Rapor Kurikulum';
   const cardRef = useRef<HTMLDivElement>(null);
@@ -87,8 +88,18 @@ export function LoginView() {
       if (msg.includes('auth/operation-not-allowed')) {
         setProviderHelpNeeded(true);
         toast.error('Provider Email/Password belum diaktifkan di Firebase Console.');
-      } else if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
+      } else if (msg.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.host : '';
+        setUnauthorizedDomainHost(host);
+        toast.error(`Domain ${host} belum diizinkan di Firebase Authentication.`);
+      } else if (
+        msg.includes('auth/invalid-credential') ||
+        msg.includes('auth/wrong-password') ||
+        msg.includes('auth/user-not-found')
+      ) {
         toast.error('Email atau kata sandi tidak sesuai.');
+      } else if (msg.includes('auth/too-many-requests')) {
+        toast.error('Terlalu banyak percobaan masuk. Coba lagi beberapa saat.');
       } else {
         toast.error('Gagal autentikasi. Silakan periksa kembali kredensial Anda.');
       }
@@ -99,12 +110,23 @@ export function LoginView() {
 
   const handleGoogle = async () => {
     setSubmitting(true);
+    setUnauthorizedDomainHost(null);
     try {
       await loginWithGoogle();
       toast.success('Berhasil masuk dengan akun Google.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.host : '';
+        setUnauthorizedDomainHost(host);
+        toast.error(
+          `Domain ${host} belum terdaftar di Authorized domains Firebase Console.`
+        );
+      } else if (msg.includes('auth/popup-blocked')) {
+        toast.error(
+          'Popup login Google diblokir browser. Izinkan pop-up untuk situs ini atau login via Email/Password.'
+        );
+      } else if (!msg.includes('popup-closed-by-user')) {
         toast.error('Gagal masuk dengan Google.');
       }
     } finally {
@@ -323,6 +345,18 @@ export function LoginView() {
                   </div>
                 </div>
 
+                {unauthorizedDomainHost && (
+                  <div className="rounded-xl border border-[#fad2cf] bg-[#fce8e6] p-3.5 text-xs text-[#a50e0e] space-y-1.5">
+                    <p className="font-semibold">Domain Belum Diizinkan di Firebase</p>
+                    <p className="leading-relaxed">
+                      Buka Firebase Console → pilih project Anda → <strong>Authentication</strong> → tab <strong>Settings</strong> → <strong>Authorized domains</strong> → klik <strong>Add domain</strong> dan masukkan:{' '}
+                      <code className="px-1.5 py-0.5 rounded bg-white/90 border border-[#fad2cf] font-mono text-[11px] break-all">
+                        {unauthorizedDomainHost}
+                      </code>
+                    </p>
+                  </div>
+                )}
+
                 {providerHelpNeeded && (
                   <div className="rounded-xl border border-[#fde293] bg-[#fef7e0] p-3.5 text-xs text-[#b06000] space-y-1.5">
                     <p className="font-semibold">Panduan Aktivasi Email/Password Firebase</p>
@@ -392,7 +426,7 @@ export function LoginView() {
               </div>
               <div className="space-y-1 pt-4 sm:pt-0 sm:pl-5">
                 <p className="text-xs text-[#d93025] font-semibold">Dokumen</p>
-                <p className="text-base font-semibold text-[#202124]">Excel &amp; PDF A4</p>
+                <p className="text-base font-semibold text-[#202124]">XLSX &amp; PDF A4</p>
                 <p className="text-xs text-[#5f6368]">Leger &amp; Rapor Resmi</p>
               </div>
             </div>

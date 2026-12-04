@@ -20,6 +20,7 @@ import {
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Select } from '../ui/select';
 import { Textarea } from '../ui/textarea';
 
 interface GuruMapelDashboardProps {
@@ -235,9 +236,9 @@ export function GuruMapelDashboard({
       );
       await saveAssessmentsBatch(imported);
       await onRefresh();
-      toast.success(`${imported.length} nilai siswa diimpor dari Excel.`);
+      toast.success(`${imported.length} nilai siswa berhasil diimpor.`);
     } catch {
-      toast.error('Format file Excel nilai tidak valid.');
+      toast.error('Format file spreadsheet nilai tidak valid.');
     } finally {
       e.target.value = '';
     }
@@ -270,7 +271,7 @@ export function GuruMapelDashboard({
             disabled={!activeSubject || classStudents.length === 0}
           >
             <Upload className="h-3.5 w-3.5" />
-            Import Nilai Excel
+            Import Nilai
           </Button>
           <Button
             variant="outline"
@@ -287,7 +288,7 @@ export function GuruMapelDashboard({
             disabled={!activeSubject || classStudents.length === 0}
           >
             <Download className="h-3.5 w-3.5" />
-            Export Template Excel
+            Export Template
           </Button>
           <Button
             size="sm"
@@ -304,34 +305,32 @@ export function GuruMapelDashboard({
       <div className="bg-white border border-slate-200 rounded-xl p-5 grid sm:grid-cols-3 gap-4 items-end">
         <div className="space-y-1.5">
           <Label htmlFor="mapel-kelas">Pilih Rombongan Belajar</Label>
-          <select
+          <Select
             id="mapel-kelas"
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900"
           >
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 Kelas {c.namaKelas} (Fase {c.fase})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="mapel-subject">Pilih Mata Pelajaran</Label>
-          <select
+          <Select
             id="mapel-subject"
             value={activeSubject?.kode || ''}
             onChange={(e) => setSelectedSubjectCode(e.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900"
           >
             {classSubjects.map((s) => (
               <option key={s.id} value={s.kode}>
                 {s.kode} — {s.nama}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="flex justify-start sm:justify-end">

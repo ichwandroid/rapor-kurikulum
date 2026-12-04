@@ -9,6 +9,7 @@ import {
   Subject,
 } from '../../types/rapor';
 import { Button } from '../ui/button';
+import { Select } from '../ui/select';
 
 interface SiswaDashboardProps {
   schoolSetting: SchoolSetting;
@@ -86,18 +87,18 @@ export function SiswaDashboard({
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           {profile?.role === 'admin' && students.length > 0 && (
-            <select
+            <Select
               aria-label="Pratinjau Siswa"
+              wrapperClassName="w-full sm:w-auto sm:min-w-[230px]"
               value={myStudent.id}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
             >
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nama} ({s.namaKelas})
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           <Button onClick={() => onPreviewRapor(myStudent)}>
             <FileText className="h-4 w-4" />
