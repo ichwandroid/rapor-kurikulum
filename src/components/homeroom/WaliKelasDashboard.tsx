@@ -511,7 +511,7 @@ export function WaliKelasDashboard({
                       </th>
                     ))}
                     <th className="px-3 py-3 text-center font-mono bg-slate-100">Total</th>
-                    <th className="px-3 py-3 text-center font-mono bg-emerald-50 text-emerald-950">
+                    <th className="px-3 py-3 text-center font-mono bg-[#e8f0fe] text-[#174ea6]">
                       Rata²
                     </th>
                     <th className="px-2 py-3 text-center font-mono">S/I/A</th>
@@ -544,7 +544,7 @@ export function WaliKelasDashboard({
                       <td className="px-3 py-3 text-center font-mono font-semibold tabular-nums bg-slate-50">
                         {row.total}
                       </td>
-                      <td className="px-3 py-3 text-center font-mono font-bold tabular-nums bg-emerald-50/60 text-emerald-900">
+                      <td className="px-3 py-3 text-center font-mono font-bold tabular-nums bg-[#e8f0fe]/60 text-[#1967d2]">
                         {row.avg}
                       </td>
                       <td className="px-2 py-3 text-center font-mono tabular-nums text-slate-600">

@@ -110,8 +110,8 @@ function AuthenticatedWorkspace() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-600 font-medium">Memuat sesi Sistem Rapor Kurikulum ...</div>
+      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
+        <div className="text-sm text-[#5f6368] font-medium">Memuat sesi Sistem Rapor Kurikulum ...</div>
       </div>
     );
   }

@@ -169,7 +169,7 @@ export function RaporPreviewModal({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#174ea6]">
                 A. Identitas Satuan Pendidikan
               </h3>
               <table className="w-full text-xs border-collapse">
@@ -194,7 +194,7 @@ export function RaporPreviewModal({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#174ea6]">
                 B. Keterangan Tentang Diri Peserta Didik
               </h3>
               <table className="w-full text-xs border-collapse">

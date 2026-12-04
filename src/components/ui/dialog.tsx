@@ -32,14 +32,14 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xl focus:outline-none max-h-[90vh] overflow-y-auto',
+        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border border-[#dadce0] bg-white p-6 shadow-2xl focus:outline-none max-h-[90vh] overflow-y-auto',
         className
       )}
       {...props}
     >
       {children}
       <DialogPrimitive.Close
-        className="no-print absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 cursor-pointer"
+        className="no-print absolute right-4 top-4 rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8] cursor-pointer"
         aria-label="Tutup"
       >
         <X className="h-4 w-4" />

@@ -190,7 +190,7 @@ export function DapodikSyncModal({
             </div>
 
             {bridgeStatus === 'connected' && (
-              <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 text-xs text-[#137333] bg-[#e6f4ea] border border-[#ceead6] rounded-lg px-3 py-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>DapodikBridge.bat aktif di http://localhost:5780.</span>
               </div>
@@ -263,7 +263,7 @@ export function DapodikSyncModal({
 
           {/* Langkah 3: Pratinjau Hasil */}
           {preview && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            <div className="rounded-xl border border-[#d2e3fc] bg-[#e8f0fe]/40 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">

@@ -356,7 +356,7 @@ export function GuruMapelDashboard({
                     key={i}
                     className="border border-slate-200 rounded-lg p-2.5 bg-slate-50/70"
                   >
-                    <span className="font-mono font-semibold text-emerald-900">
+                    <span className="font-mono font-semibold text-[#1967d2]">
                       TP{i + 1}:{' '}
                     </span>
                     <span className="text-slate-600 line-clamp-2">{tp}</span>
@@ -381,10 +381,10 @@ export function GuruMapelDashboard({
                     TP{idx + 1}
                   </th>
                 ))}
-                <th className="px-2 py-3 text-center w-20 font-mono bg-emerald-50/70 text-emerald-950">
+                <th className="px-2 py-3 text-center w-20 font-mono bg-[#e8f0fe]/70 text-[#174ea6]">
                   SAS
                 </th>
-                <th className="px-3 py-3 text-center w-20 font-mono bg-emerald-100/70 text-emerald-950">
+                <th className="px-3 py-3 text-center w-20 font-mono bg-[#d2e3fc]/70 text-[#174ea6]">
                   NA
                 </th>
                 <th className="px-3 py-3 min-w-[260px]">Capaian Kompetensi Rapor</th>
@@ -424,7 +424,7 @@ export function GuruMapelDashboard({
                         </td>
                       ))}
 
-                      <td className="px-1.5 py-2.5 text-center bg-emerald-50/30">
+                      <td className="px-1.5 py-2.5 text-center bg-[#e8f0fe]/30">
                         <Input
                           type="number"
                           min={0}
@@ -432,11 +432,11 @@ export function GuruMapelDashboard({
                           aria-label={`SAS ${stu.nama}`}
                           value={row.sasScore >= 0 ? row.sasScore : ''}
                           onChange={(e) => updateSas(stu.id, e.target.value)}
-                          className="h-8 w-16 text-center px-1 font-mono text-xs font-semibold tabular-nums border-emerald-200"
+                          className="h-8 w-16 text-center px-1 font-mono text-xs font-semibold tabular-nums border-[#d2e3fc]"
                         />
                       </td>
 
-                      <td className="px-3 py-3.5 text-center font-mono text-sm font-bold tabular-nums text-emerald-900 bg-emerald-50/60">
+                      <td className="px-3 py-3.5 text-center font-mono text-sm font-bold tabular-nums text-[#1967d2] bg-[#e8f0fe]/60">
                         {row.nilaiAkhir}
                       </td>
 

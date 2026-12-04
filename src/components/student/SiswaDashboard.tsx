@@ -110,7 +110,7 @@ export function SiswaDashboard({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
           <p className="text-xs text-slate-500 font-medium">Rata-Rata Nilai Rapor</p>
-          <p className="text-2xl font-semibold font-mono tabular-nums text-emerald-900">
+          <p className="text-2xl font-semibold font-mono tabular-nums text-[#1967d2]">
             {avgScore}
           </p>
         </div>
@@ -160,7 +160,7 @@ export function SiswaDashboard({
                       {idx + 1}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">{sub.nama}</td>
-                    <td className="px-4 py-3 text-center font-mono font-semibold tabular-nums text-emerald-900">
+                    <td className="px-4 py-3 text-center font-mono font-semibold tabular-nums text-[#1967d2]">
                       {a ? a.nilaiAkhir : '-'}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600 space-y-1.5 leading-relaxed">
@@ -187,7 +187,7 @@ export function SiswaDashboard({
                 <div key={idx} className="py-2.5 space-y-0.5">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-medium text-slate-900">{ek.nama}</span>
-                    <span className="text-xs font-medium text-emerald-900">{ek.predikat}</span>
+                    <span className="text-xs font-medium text-[#1967d2]">{ek.predikat}</span>
                   </div>
                   <p className="text-xs text-slate-500">{ek.keterangan}</p>
                 </div>

@@ -736,7 +736,7 @@ export function AdminDashboard({
                       <td className="px-4 py-3 font-mono tabular-nums text-slate-600">
                         {sub.urutan}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-emerald-900">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1967d2]">
                         {sub.kode}
                       </td>
                       <td className="px-4 py-3 font-medium text-slate-900">{sub.nama}</td>
@@ -864,7 +864,7 @@ export function AdminDashboard({
                         <div className="text-xs font-mono text-slate-500">{t.nip || '-'}</div>
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-700">{t.email}</td>
-                      <td className="px-4 py-3 text-xs font-medium text-emerald-900">
+                      <td className="px-4 py-3 text-xs font-medium text-[#1967d2]">
                         {ROLE_LABELS[t.peran]}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-600">
@@ -956,7 +956,7 @@ export function AdminDashboard({
                       <tr key={inv.id} className="hover:bg-slate-50/80">
                         <td className="px-4 py-3 text-xs font-medium text-slate-900">{inv.email}</td>
                         <td className="px-4 py-3 text-xs text-slate-700">{inv.displayName}</td>
-                        <td className="px-4 py-3 text-xs font-medium text-emerald-900">
+                        <td className="px-4 py-3 text-xs font-medium text-[#1967d2]">
                           {ROLE_LABELS[inv.role]}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -1665,7 +1665,7 @@ export function AdminDashboard({
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-emerald-700 shrink-0">
+                  <div className="rounded-lg border border-[#d2e3fc] bg-[#e8f0fe] p-2 text-[#1967d2] shrink-0">
                     <FileSpreadsheet className="h-5 w-5" />
                   </div>
                   <div className="space-y-0.5">
@@ -1730,30 +1730,30 @@ export function AdminDashboard({
                     void handleStudentFileSelected(droppedFile);
                   }
                 }}
-                className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ${
+                className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a73e8] ${
                   isDraggingStudentFile
-                    ? 'border-emerald-600 bg-emerald-50/70'
-                    : 'border-slate-300 bg-white hover:border-emerald-600 hover:bg-slate-50/70'
+                    ? 'border-[#1a73e8] bg-[#e8f0fe]/60'
+                    : 'border-[#dadce0] bg-white hover:border-[#1a73e8] hover:bg-[#f8f9fa]'
                 }`}
               >
-                <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600">
+                <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-lg border border-[#dadce0] bg-[#f8f9fa] text-[#5f6368]">
                   <FileUp className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-sm font-medium text-[#202124]">
                   Klik untuk memilih file atau seret &amp; lepas ke area ini
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#5f6368]">
                   Format yang didukung: <span className="font-mono">.xlsx</span> atau <span className="font-mono">.xls</span>
                 </p>
               </div>
 
               {importStudentFile && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-[#f8f9fa] px-3.5 py-2.5 text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {importStudentError ? (
-                      <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                      <AlertCircle className="h-4 w-4 text-[#d93025] shrink-0" />
                     ) : (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#1e8e3e] shrink-0" />
                     )}
                     <div className="min-w-0">
                       <p className="font-medium text-slate-900 truncate">

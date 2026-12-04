@@ -248,8 +248,8 @@ export function TenantLicensePanel() {
             </p>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/60">
-            <p className="text-xs text-slate-500 font-medium">Lisensi Aktif</p>
-            <p className="text-xl font-semibold text-emerald-800 font-mono tabular-nums mt-0.5">
+            <p className="text-xs text-[#5f6368] font-medium">Lisensi Aktif</p>
+            <p className="text-xl font-semibold text-[#1a73e8] font-mono tabular-nums mt-0.5">
               {activeCount}
             </p>
           </div>
@@ -345,11 +345,11 @@ export function TenantLicensePanel() {
                       </td>
                       <td className="px-4 py-3 text-xs font-semibold">
                         {effectiveActive ? (
-                          <span className="text-emerald-700">Aktif</span>
+                          <span className="text-[#1e8e3e]">Aktif</span>
                         ) : expired ? (
-                          <span className="text-amber-700">Kadaluarsa</span>
+                          <span className="text-[#e37400]">Kadaluarsa</span>
                         ) : (
-                          <span className="text-red-700">Ditangguhkan</span>
+                          <span className="text-[#d93025]">Ditangguhkan</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -376,7 +376,7 @@ export function TenantLicensePanel() {
                             title="Salin Tautan Akses Sekolah"
                           >
                             {copiedKey === `url_${t.schoolCode}` ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-700" />
+                              <Check className="h-3.5 w-3.5 text-[#1e8e3e]" />
                             ) : (
                               <Copy className="h-3.5 w-3.5" />
                             )}
@@ -666,9 +666,9 @@ export function TenantLicensePanel() {
 
           {setupTenant && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2 text-xs text-slate-700">
-                <div className="flex items-center gap-2 font-semibold text-slate-900">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
+              <div className="rounded-xl border border-[#dadce0] bg-[#f8f9fa] p-4 space-y-2 text-xs text-[#3c4043]">
+                <div className="flex items-center gap-2 font-semibold text-[#202124]">
+                  <ShieldCheck className="h-4 w-4 text-[#1a73e8]" />
                   <span>Checklist Setup Project Firebase Sekolah</span>
                 </div>
                 <ol className="list-decimal list-inside space-y-1.5 leading-relaxed">
@@ -677,7 +677,7 @@ export function TenantLicensePanel() {
                   </li>
                   <li>
                     Di menu <strong>Authentication → Settings → Authorized domains</strong>, tambahkan domain hosting pusat ini:{' '}
-                    <code className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-900">
+                    <code className="px-1.5 py-0.5 rounded bg-white border border-[#dadce0] font-mono text-[#202124]">
                       {currentHost}
                     </code>
                   </li>
@@ -690,7 +690,7 @@ export function TenantLicensePanel() {
                       href={`${currentOrigin}/?sekolah=${setupTenant.schoolCode}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono text-emerald-800 underline inline-flex items-center gap-1"
+                      className="font-mono text-[#1a73e8] underline inline-flex items-center gap-1"
                     >
                       /?sekolah={setupTenant.schoolCode}
                       <ExternalLink className="h-3 w-3" />
