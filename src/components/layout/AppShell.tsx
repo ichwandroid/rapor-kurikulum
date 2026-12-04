@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Shield,
@@ -32,6 +33,8 @@ interface AppShellProps {
 }
 
 const CREDLY_PROFILE_URL = 'https://www.credly.com/users/ichwan-adi-prasetyo';
+const HELPDESK_WA_URL =
+  'https://wa.me/6283100107000?text=Halo%20Helpdesk%20Sistem%20Rapor%20Kurikulum%2C%20saya%20memerlukan%20bantuan.';
 
 export function AppShell({
   schoolSetting,
@@ -377,8 +380,34 @@ export function AppShell({
           )}
         </div>
 
-        {/* Bottom Tim Dev Link */}
-        <div className="shrink-0 p-3 border-t border-[#e8eaed] bg-[#f8f9fa]">
+        {/* Bottom Helpdesk & Tim Dev Links */}
+        <div className="shrink-0 p-3 border-t border-[#e8eaed] bg-[#f8f9fa] space-y-1">
+          <a
+            href={HELPDESK_WA_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Helpdesk"
+            aria-label="Helpdesk"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`w-full flex items-center rounded-xl text-xs font-medium text-[#3c4043] transition-colors hover:bg-[#e6f4ea] hover:text-[#137333] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e8e3e] ${
+              sidebarCollapsed
+                ? 'lg:justify-center lg:h-10 lg:w-10 lg:mx-auto lg:p-0 px-3 py-2.5 gap-2.5 justify-between'
+                : 'justify-between gap-2.5 px-3 py-2.5'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MessageCircle className="h-4 w-4 text-[#1e8e3e] shrink-0" />
+              <span className={`font-semibold truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                Helpdesk
+              </span>
+            </div>
+            <ExternalLink
+              className={`h-3.5 w-3.5 text-[#5f6368] group-hover:text-[#1e8e3e] shrink-0 ${
+                sidebarCollapsed ? 'lg:hidden' : ''
+              }`}
+            />
+          </a>
+
           <a
             href={CREDLY_PROFILE_URL}
             target="_blank"

@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   Mail,
+  MessageCircle,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
@@ -17,6 +18,9 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { SchoolCrest } from '../brand/SchoolCrest';
+
+const HELPDESK_WA_URL =
+  'https://wa.me/6283100107000?text=Halo%20Helpdesk%20Sistem%20Rapor%20Kurikulum%2C%20saya%20memerlukan%20bantuan.';
 
 function GlassAtmosphere() {
   return (
@@ -222,6 +226,15 @@ export function LoginView() {
               <Button className="w-full sm:w-auto h-11 sm:h-10" onClick={logout}>
                 Keluar &amp; Gunakan Akun Lain
               </Button>
+              <a
+                href={HELPDESK_WA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 sm:h-10 px-4 rounded-lg border border-[#dadce0] bg-white hover:bg-[#e6f4ea] text-sm font-medium text-[#137333] transition-colors"
+              >
+                <MessageCircle className="h-4 w-4 text-[#1e8e3e]" />
+                Helpdesk
+              </a>
             </div>
           </div>
         </div>
@@ -378,6 +391,15 @@ export function LoginView() {
 
               <div className="pt-3 border-t border-[#e8eaed] text-xs text-[#5f6368] flex flex-wrap items-center justify-between gap-2">
                 <span>Peran: Admin · Wali Kelas · Guru Mapel · Siswa</span>
+                <a
+                  href={HELPDESK_WA_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-[#137333] hover:text-[#0d652d] hover:underline transition-colors"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#1e8e3e] shrink-0" />
+                  <span>Helpdesk</span>
+                </a>
               </div>
             </div>
           </div>
