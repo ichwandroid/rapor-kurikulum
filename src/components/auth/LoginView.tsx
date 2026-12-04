@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, Building2, CheckCircle2, Lock, Mail, RefreshCw, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Mail, RefreshCw, ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
@@ -13,6 +13,7 @@ export function LoginView() {
   const {
     user,
     emailVerificationRequired,
+    accessDeniedReason,
     loginWithGoogle,
     loginWithEmail,
     registerWithEmail,
@@ -21,20 +22,15 @@ export function LoginView() {
     logout,
   } = useAuth();
 
-  const { activeTenant, selectSchoolCode } = useTenant();
+  const { activeTenant } = useTenant();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [providerHelpNeeded, setProviderHelpNeeded] = useState(false);
-  const [showSchoolPicker, setShowSchoolPicker] = useState(false);
-  const [schoolCodeInput, setSchoolCodeInput] = useState('');
 
   const schoolDisplayName = activeTenant?.namaSekolah || 'Sistem Rapor Kurikulum ';
-  const schoolBadgeText = activeTenant
-    ? activeTenant.namaSekolah
-    : 'Portal Pusat · Sistem Rapor Kurikulum ';
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -148,6 +144,42 @@ export function LoginView() {
     );
   }
 
+  if (accessDeniedReason && user) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl p-8 space-y-5">
+          <div className="flex items-start gap-4">
+            <div className="h-12 w-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <ShieldAlert className="h-6 w-6 text-red-700" />
+            </div>
+            <div className="space-y-1">
+              <h1 className="text-xl font-semibold text-slate-900">
+                {accessDeniedReason === 'inactive'
+                  ? 'Akun Dinonaktifkan'
+                  : 'Akun Belum Terdaftar'}
+              </h1>
+              <p className="text-sm text-slate-500">
+                Email <span className="font-medium text-slate-800">{user.email}</span> tidak memiliki izin masuk.
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-600 leading-relaxed">
+            {accessDeniedReason === 'inactive'
+              ? `Akun Anda saat ini dinonaktifkan oleh Administrator di ${schoolDisplayName}. Silakan hubungi operator sekolah untuk mengaktifkan kembali akses Anda.`
+              : `Email Anda belum didaftarkan oleh Administrator di ${schoolDisplayName}. Hanya email Guru, Wali Kelas, Admin, atau Siswa/Orang Tua yang sudah ditautkan yang diizinkan mengakses sistem.`}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button onClick={logout}>
+              Keluar &amp; Gunakan Akun Lain
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 grid lg:grid-cols-12 items-stretch">
       {/* Left Brand & Campus Showcase */}
@@ -249,62 +281,6 @@ export function LoginView() {
                 </p>
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <Building2 className="h-3.5 w-3.5 text-emerald-800 shrink-0" />
-                <span className="font-medium text-slate-800 truncate">{schoolBadgeText}</span>
-                {activeTenant && (
-                  <span className="font-mono text-[11px] text-slate-500 truncate">
-                    ({activeTenant.firebaseConfig.projectId})
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSchoolPicker((prev) => !prev)}
-                className="text-emerald-800 hover:text-emerald-950 font-medium whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {showSchoolPicker ? 'Tutup' : activeTenant ? 'Ganti Sekolah' : 'Pilih Sekolah'}
-              </button>
-            </div>
-            {showSchoolPicker && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  selectSchoolCode(schoolCodeInput.trim() || null);
-                  setShowSchoolPicker(false);
-                }}
-                className="rounded-lg border border-slate-200 bg-white p-3 space-y-2"
-              >
-                <Label htmlFor="school-code-input" className="text-xs text-slate-700">
-                  Masukkan Kode Sekolah Mitra (kosongkan untuk kembali ke portal bawaan)
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="school-code-input"
-                    placeholder="Contoh: sdn01_malang"
-                    value={schoolCodeInput}
-                    onChange={(e) => setSchoolCodeInput(e.target.value)}
-                    className="h-9 text-xs font-mono"
-                  />
-                  <Button type="submit" size="sm" className="shrink-0 whitespace-nowrap">
-                    Hubungkan
-                  </Button>
-                </div>
-                {activeTenant && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      selectSchoolCode(null);
-                      setShowSchoolPicker(false);
-                    }}
-                    className="text-xs text-slate-500 hover:text-slate-900 underline cursor-pointer"
-                  >
-                    Kembali ke Portal Pusat
-                  </button>
-                )}
-              </form>
-            )}
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
               {mode === 'login' ? 'Masuk ke Portal Rapor' : 'Pendaftaran Akun Baru'}
             </h2>

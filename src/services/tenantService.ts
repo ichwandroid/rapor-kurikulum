@@ -428,7 +428,7 @@ service cloud.firestore {
     }
 
     match /schoolSettings/{settingId} {
-      allow get: if isSignedIn() && isValidId(settingId);
+      allow get: if isValidId(settingId) && (isAdmin() || (isVerified() && hasUserDoc()));
       allow list: if isAdmin() || isEducator();
       allow create: if isAdmin()
         && isValidId(settingId)
@@ -462,7 +462,12 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
-          (isOwner(uid) && incoming().role == 'siswa') ||
+          (isOwner(uid)
+            && incoming().role == 'siswa'
+            && ('studentId' in incoming())
+            && isValidId(incoming().studentId)
+            && exists(/databases/$(database)/documents/students/$(incoming().studentId))
+            && get(/databases/$(database)/documents/students/$(incoming().studentId)).data.userEmail == request.auth.token.email) ||
           (isOwner(uid)
             && ('inviteId' in incoming())
             && isValidId(incoming().inviteId)
@@ -503,8 +508,8 @@ service cloud.firestore {
     }
 
     match /classes/{classId} {
-      allow get: if isSignedIn() && isValidId(classId);
-      allow list: if isAdmin() || isEducator() || (isSignedIn() && resource.data.tahunAjaran != '');
+      allow get: if isValidId(classId) && (isAdmin() || (isVerified() && hasUserDoc()));
+      allow list: if isAdmin() || isEducator() || (isVerified() && hasUserDoc() && resource.data.tahunAjaran != '');
       allow create: if isAdmin()
         && isValidId(classId)
         && isValidSchoolClass(incoming(), classId)
@@ -518,8 +523,8 @@ service cloud.firestore {
     }
 
     match /subjects/{subjectId} {
-      allow get: if isSignedIn() && isValidId(subjectId);
-      allow list: if isAdmin() || isEducator() || (isSignedIn() && resource.data.urutan >= 1);
+      allow get: if isValidId(subjectId) && (isAdmin() || (isVerified() && hasUserDoc()));
+      allow list: if isAdmin() || isEducator() || (isVerified() && hasUserDoc() && resource.data.urutan >= 1);
       allow create: if isAdmin()
         && isValidId(subjectId)
         && isValidSubject(incoming(), subjectId)

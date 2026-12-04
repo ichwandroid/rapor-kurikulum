@@ -241,7 +241,7 @@ export async function saveStudent(item: Student): Promise<void> {
       classId: sanitizeId(item.classId),
       namaKelas: clampString(item.namaKelas, FIELD_LIMITS.SHORT_MAX),
       fase: item.fase,
-      userEmail: clampString(item.userEmail || '', FIELD_LIMITS.NAME_MAX),
+      userEmail: clampString((item.userEmail || '').trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
       studentUid: clampString(item.studentUid || '', FIELD_LIMITS.ID_MAX),
       updatedAt: serverTimestamp(),
     });
@@ -282,7 +282,7 @@ export async function saveStudentsBatch(items: Student[]): Promise<void> {
           classId: sanitizeId(item.classId),
           namaKelas: clampString(item.namaKelas, FIELD_LIMITS.SHORT_MAX),
           fase: item.fase,
-          userEmail: clampString(item.userEmail || '', FIELD_LIMITS.NAME_MAX),
+          userEmail: clampString((item.userEmail || '').trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
           studentUid: clampString(item.studentUid || '', FIELD_LIMITS.ID_MAX),
           updatedAt: serverTimestamp(),
         });
@@ -347,7 +347,7 @@ export async function saveAssessmentsBatch(items: Assessment[]): Promise<void> {
         batch.set(doc(db, 'assessments', id), {
           id,
           studentId: sanitizeId(item.studentId),
-          studentEmail: clampString(item.studentEmail || '', FIELD_LIMITS.NAME_MAX),
+          studentEmail: clampString((item.studentEmail || '').trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
           studentUid: clampString(item.studentUid || '', FIELD_LIMITS.ID_MAX),
           classId: sanitizeId(item.classId),
           subjectCode: clampString(item.subjectCode, FIELD_LIMITS.CODE_MAX),
@@ -406,7 +406,7 @@ export async function saveHomeroomRecord(item: HomeroomRecord): Promise<void> {
     await setDoc(doc(db, 'homeroomRecords', id), {
       id,
       studentId: sanitizeId(item.studentId),
-      studentEmail: clampString(item.studentEmail || '', FIELD_LIMITS.NAME_MAX),
+      studentEmail: clampString((item.studentEmail || '').trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
       studentUid: clampString(item.studentUid || '', FIELD_LIMITS.ID_MAX),
       classId: sanitizeId(item.classId),
       tahunAjaran: clampString(item.tahunAjaran, 20),

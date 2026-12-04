@@ -21,8 +21,10 @@ import {
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
 import { clampString, sanitizeId } from '../lib/utils';
-import { RoleInvite, UserProfile, UserRole } from '../types/rapor';
+import { RoleInvite, Student, UserProfile, UserRole } from '../types/rapor';
 import { useTenant } from './TenantContext';
+
+export type AccessDeniedReason = 'unregistered' | 'inactive' | null;
 
 interface AuthContextValue {
   user: User | null;
@@ -31,6 +33,7 @@ interface AuthContextValue {
   setActiveViewRole: (role: UserRole) => void;
   loading: boolean;
   emailVerificationRequired: boolean;
+  accessDeniedReason: AccessDeniedReason;
   loginWithGoogle: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
@@ -43,20 +46,62 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const BOOTSTRAPPED_ADMIN_EMAIL = 'ichwan.laruku@gmail.com';
 
+interface ResolvedAuthResult {
+  profile: UserProfile | null;
+  deniedReason: AccessDeniedReason;
+}
+
+async function findMatchingInvite(emailLower: string): Promise<RoleInvite | null> {
+  if (!emailLower) return null;
+  try {
+    const q = query(collection(db, 'roleInvites'), where('email', '==', emailLower));
+    const snap = await getDocs(q);
+    return snap.empty ? null : (snap.docs[0].data() as RoleInvite);
+  } catch {
+    return null;
+  }
+}
+
+async function findMatchingStudent(uid: string, emailLower: string): Promise<Student | null> {
+  try {
+    if (emailLower) {
+      const byEmail = await getDocs(
+        query(collection(db, 'students'), where('userEmail', '==', emailLower))
+      );
+      if (!byEmail.empty) {
+        return byEmail.docs[0].data() as Student;
+      }
+    }
+    const byUid = await getDocs(
+      query(collection(db, 'students'), where('studentUid', '==', uid))
+    );
+    if (!byUid.empty) {
+      return byUid.docs[0].data() as Student;
+    }
+  } catch {
+    // Ignore query errors if unlinked
+  }
+  return null;
+}
+
 async function resolveOrCreateUserProfile(
   firebaseUser: User,
   isCentralWorkspace: boolean
-): Promise<UserProfile> {
+): Promise<ResolvedAuthResult> {
   const userDocRef = doc(db, 'users', firebaseUser.uid);
   const path = `users/${firebaseUser.uid}`;
+  const emailLower = (firebaseUser.email || '').trim().toLowerCase();
 
   try {
     const snap = await getDoc(userDocRef);
     const tokenResult = await firebaseUser.getIdTokenResult();
     const tokenClaimRole = tokenResult.claims?.role as UserRole | undefined;
+    const hasValidClaimRole = Boolean(
+      tokenClaimRole && ['admin', 'guru_kelas', 'guru_mapel', 'siswa'].includes(tokenClaimRole)
+    );
     const isBootstrappedCentral =
       isCentralWorkspace &&
-      firebaseUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL &&
+      emailLower === BOOTSTRAPPED_ADMIN_EMAIL &&
       firebaseUser.emailVerified;
 
     if (snap.exists()) {
@@ -65,87 +110,103 @@ async function resolveOrCreateUserProfile(
         const updated: UserProfile = {
           ...existing,
           role: 'admin',
+          isActive: true,
           updatedAt: serverTimestamp(),
         };
         await setDoc(userDocRef, updated, { merge: true });
-        return { ...existing, role: 'admin' };
+        return { profile: { ...existing, role: 'admin', isActive: true }, deniedReason: null };
       }
-      return existing;
+
+      if (existing.isActive === false) {
+        return { profile: null, deniedReason: 'inactive' };
+      }
+
+      if (existing.role === 'siswa' && !isBootstrappedCentral && !hasValidClaimRole) {
+        const [matchedInvite, matchedStudent] = await Promise.all([
+          findMatchingInvite(emailLower),
+          findMatchingStudent(firebaseUser.uid, emailLower),
+        ]);
+        if (!matchedInvite && !matchedStudent) {
+          return { profile: null, deniedReason: 'unregistered' };
+        }
+      }
+
+      return { profile: existing, deniedReason: null };
+    }
+
+    if (!firebaseUser.emailVerified) {
+      return { profile: null, deniedReason: null };
     }
 
     // Check if an admin pre-assigned a role invite for this email
-    let matchedInvite: RoleInvite | null = null;
-    if (firebaseUser.email && firebaseUser.emailVerified) {
-      try {
-        const q = query(
-          collection(db, 'roleInvites'),
-          where('email', '==', firebaseUser.email.toLowerCase())
-        );
-        const inviteSnap = await getDocs(q);
-        if (!inviteSnap.empty) {
-          matchedInvite = inviteSnap.docs[0].data() as RoleInvite;
-        }
-      } catch {
-        // Ignore if no invite matched
-      }
-    }
+    const matchedInvite = await findMatchingInvite(emailLower);
 
     // On partner school Firebase projects, verify if this user is the school's bootstrapped admin in firestore.rules
     let verifiedProjectAdmin = isBootstrappedCentral;
-    if (!verifiedProjectAdmin && !matchedInvite && firebaseUser.emailVerified) {
+    if (!verifiedProjectAdmin && !matchedInvite) {
       try {
         const adminRef = doc(db, 'admins', firebaseUser.uid);
         await setDoc(adminRef, {
           uid: firebaseUser.uid,
-          email: firebaseUser.email || '',
+          email: emailLower,
           grantedAt: serverTimestamp(),
         });
         verifiedProjectAdmin = true;
       } catch {
-        // Non-admin user: Firestore rules deny admins/{uid} creation, fallback to invite/siswa
+        // Non-admin user: Firestore rules deny admins/{uid} creation
       }
+    }
+
+    const matchedStudent =
+      !verifiedProjectAdmin && !matchedInvite
+        ? await findMatchingStudent(firebaseUser.uid, emailLower)
+        : null;
+
+    // Reject completely unregistered users (no admin, no roleInvite, no linked student, no custom claim)
+    if (!verifiedProjectAdmin && !matchedInvite && !matchedStudent && !hasValidClaimRole) {
+      return { profile: null, deniedReason: 'unregistered' };
     }
 
     const resolvedRole: UserRole = verifiedProjectAdmin
       ? 'admin'
       : matchedInvite?.role ||
-        (tokenClaimRole && ['admin', 'guru_kelas', 'guru_mapel', 'siswa'].includes(tokenClaimRole)
-          ? tokenClaimRole
-          : 'siswa');
+        (matchedStudent ? 'siswa' : (tokenClaimRole as UserRole));
 
     const newProfile: UserProfile = {
       uid: sanitizeId(firebaseUser.uid),
-      email: clampString(firebaseUser.email || '', 120),
+      email: clampString(emailLower, 120),
       displayName: clampString(
-        matchedInvite?.displayName || firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Pengguna',
+        matchedInvite?.displayName ||
+          matchedStudent?.nama ||
+          firebaseUser.displayName ||
+          emailLower.split('@')[0] ||
+          'Pengguna',
         120
       ),
       role: resolvedRole,
       assignedClassIds: matchedInvite?.assignedClassIds || [],
       assignedSubjectCodes: matchedInvite?.assignedSubjectCodes || [],
-      studentId: matchedInvite?.studentId || '',
+      studentId: matchedInvite?.studentId || matchedStudent?.id || '',
       ...(matchedInvite ? { inviteId: matchedInvite.id } : {}),
       isActive: true,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
 
-    if (firebaseUser.emailVerified) {
-      await setDoc(userDocRef, newProfile);
-      if (isBootstrappedCentral) {
-        const adminRef = doc(db, 'admins', firebaseUser.uid);
-        const adminSnap = await getDoc(adminRef);
-        if (!adminSnap.exists()) {
-          await setDoc(adminRef, {
-            uid: firebaseUser.uid,
-            email: firebaseUser.email || BOOTSTRAPPED_ADMIN_EMAIL,
-            grantedAt: serverTimestamp(),
-          });
-        }
+    await setDoc(userDocRef, newProfile);
+    if (isBootstrappedCentral) {
+      const adminRef = doc(db, 'admins', firebaseUser.uid);
+      const adminSnap = await getDoc(adminRef);
+      if (!adminSnap.exists()) {
+        await setDoc(adminRef, {
+          uid: firebaseUser.uid,
+          email: emailLower || BOOTSTRAPPED_ADMIN_EMAIL,
+          grantedAt: serverTimestamp(),
+        });
       }
     }
 
-    return newProfile;
+    return { profile: newProfile, deniedReason: null };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -158,8 +219,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [activeViewRole, setActiveViewRole] = useState<UserRole>('admin');
   const [loading, setLoading] = useState(true);
+  const [accessDeniedReason, setAccessDeniedReason] = useState<AccessDeniedReason>(null);
 
   const syncUser = async (firebaseUser: User | null) => {
+    setAccessDeniedReason(null);
     if (!firebaseUser) {
       setUser(null);
       setProfile(null);
@@ -175,9 +238,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const resolved = await resolveOrCreateUserProfile(firebaseUser, isCentralWorkspace);
-      setProfile(resolved);
-      setActiveViewRole(resolved.role);
+      const result = await resolveOrCreateUserProfile(firebaseUser, isCentralWorkspace);
+      if (result.deniedReason || !result.profile) {
+        setProfile(null);
+        setAccessDeniedReason(result.deniedReason || 'unregistered');
+      } else {
+        setProfile(result.profile);
+        setActiveViewRole(result.profile.role);
+      }
+    } catch {
+      setProfile(null);
+      setAccessDeniedReason('unregistered');
     } finally {
       setLoading(false);
     }
@@ -241,6 +312,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signOut(auth);
     setUser(null);
     setProfile(null);
+    setAccessDeniedReason(null);
   };
 
   const emailVerificationRequired = Boolean(user && !user.emailVerified);
@@ -254,6 +326,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setActiveViewRole,
         loading,
         emailVerificationRequired,
+        accessDeniedReason,
         loginWithGoogle,
         loginWithEmail,
         registerWithEmail,
