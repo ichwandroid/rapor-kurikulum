@@ -5,266 +5,851 @@
       "description": "Identitas sekolah dan konfigurasi tahun ajaran aktif SD Anak Saleh.",
       "type": "object",
       "properties": {
-        "namaSekolah": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "npsn": { "type": "string", "maxLength": 20 },
-        "alamat": { "type": "string", "maxLength": 240 },
-        "kelurahan": { "type": "string", "maxLength": 80 },
-        "kecamatan": { "type": "string", "maxLength": 80 },
-        "kota": { "type": "string", "maxLength": 80 },
-        "provinsi": { "type": "string", "maxLength": 80 },
-        "kodePos": { "type": "string", "maxLength": 12 },
-        "telepon": { "type": "string", "maxLength": 30 },
-        "email": { "type": "string", "maxLength": 120 },
-        "website": { "type": "string", "maxLength": 120 },
-        "kepalaSekolah": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "nipKepalaSekolah": { "type": "string", "maxLength": 40 },
-        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 20 },
-        "semester": { "type": "string", "enum": ["1", "2"] },
-        "tanggalRapor": { "type": "string", "maxLength": 60 },
-        "tempatRapor": { "type": "string", "maxLength": 80 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "namaSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "npsn": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "alamat": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "kelurahan": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kecamatan": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kota": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "provinsi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kodePos": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "telepon": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kepalaSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nipKepalaSekolah": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "tahunAjaran": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "semester": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2"
+          ]
+        },
+        "tanggalRapor": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tempatRapor": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["namaSekolah", "kepalaSekolah", "tahunAjaran", "semester", "updatedAt"]
+      "required": [
+        "namaSekolah",
+        "kepalaSekolah",
+        "tahunAjaran",
+        "semester",
+        "updatedAt"
+      ]
     },
     "AdminRegistry": {
       "title": "AdminRegistry",
       "description": "Daftar UID administrator terverifikasi untuk RBAC zero-trust.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "maxLength": 120 },
-        "grantedAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "email", "grantedAt"]
+      "required": [
+        "uid",
+        "email",
+        "grantedAt"
+      ]
     },
     "UserProfile": {
       "title": "UserProfile",
       "description": "Profil pengguna dan peran RBAC (admin, guru_kelas, guru_mapel, siswa).",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
-        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "role": { "type": "string", "enum": ["admin", "guru_kelas", "guru_mapel", "siswa"] },
-        "nip": { "type": "string", "maxLength": 40 },
-        "nisn": { "type": "string", "maxLength": 30 },
-        "studentId": { "type": "string", "maxLength": 128 },
-        "assignedClassIds": { "type": "array" },
-        "assignedSubjectCodes": { "type": "array" },
-        "inviteId": { "type": "string", "maxLength": 128 },
-        "isActive": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "guru_kelas",
+            "guru_mapel",
+            "siswa"
+          ]
+        },
+        "nip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "nisn": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedClassIds": {
+          "type": "array"
+        },
+        "assignedSubjectCodes": {
+          "type": "array"
+        },
+        "inviteId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "email", "displayName", "role", "isActive", "createdAt", "updatedAt"]
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "RoleInvite": {
       "title": "RoleInvite",
       "description": "Pra-penugasan peran guru/siswa berdasarkan email oleh Admin.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
-        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "role": { "type": "string", "enum": ["admin", "guru_kelas", "guru_mapel", "siswa"] },
-        "assignedClassIds": { "type": "array" },
-        "assignedSubjectCodes": { "type": "array" },
-        "studentId": { "type": "string", "maxLength": 128 },
-        "createdBy": { "type": "string", "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "guru_kelas",
+            "guru_mapel",
+            "siswa"
+          ]
+        },
+        "assignedClassIds": {
+          "type": "array"
+        },
+        "assignedSubjectCodes": {
+          "type": "array"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "email", "displayName", "role", "createdBy", "updatedAt"]
+      "required": [
+        "id",
+        "email",
+        "displayName",
+        "role",
+        "createdBy",
+        "updatedAt"
+      ]
     },
     "SchoolClass": {
       "title": "SchoolClass",
       "description": "Data rombongan belajar dan wali kelas SD Anak Saleh.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "namaKelas": { "type": "string", "minLength": 1, "maxLength": 40 },
-        "fase": { "type": "string", "enum": ["A", "B", "C"] },
-        "tingkat": { "type": "number" },
-        "waliKelasUid": { "type": "string", "maxLength": 128 },
-        "waliKelasNama": { "type": "string", "maxLength": 120 },
-        "waliKelasNip": { "type": "string", "maxLength": 40 },
-        "tahunAjaran": { "type": "string", "maxLength": 20 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaKelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fase": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "tingkat": {
+          "type": "number"
+        },
+        "waliKelasUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "waliKelasNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "waliKelasNip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "tahunAjaran": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "namaKelas", "fase", "tingkat", "waliKelasNama", "tahunAjaran", "updatedAt"]
+      "required": [
+        "id",
+        "namaKelas",
+        "fase",
+        "tingkat",
+        "waliKelasNama",
+        "tahunAjaran",
+        "updatedAt"
+      ]
     },
     "Subject": {
       "title": "Subject",
-      "description": "Mapping mata pelajaran Kurikulum Merdeka dan Tujuan Pembelajaran (TP1-TP10).",
+      "description": "Mapping mata pelajaran Kurikulum  dan Tujuan Pembelajaran (TP1-TP10).",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "kode": { "type": "string", "minLength": 2, "maxLength": 30 },
-        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "kelompok": { "type": "string", "enum": ["Wajib", "Seni & Budaya", "Muatan Lokal"] },
-        "urutan": { "type": "number" },
-        "tpDescriptions": { "type": "array" },
-        "activeClassIds": { "type": "array" },
-        "guruMapelUids": { "type": "array" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "kelompok": {
+          "type": "string",
+          "enum": [
+            "Wajib",
+            "Seni & Budaya",
+            "Muatan Lokal"
+          ]
+        },
+        "urutan": {
+          "type": "number"
+        },
+        "tpDescriptions": {
+          "type": "array"
+        },
+        "activeClassIds": {
+          "type": "array"
+        },
+        "guruMapelUids": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "kode", "nama", "kelompok", "urutan", "tpDescriptions", "activeClassIds", "updatedAt"]
+      "required": [
+        "id",
+        "kode",
+        "nama",
+        "kelompok",
+        "urutan",
+        "tpDescriptions",
+        "activeClassIds",
+        "updatedAt"
+      ]
     },
     "Teacher": {
       "title": "Teacher",
       "description": "Data guru kelas dan guru mata pelajaran SD Anak Saleh.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "uid": { "type": "string", "maxLength": 128 },
-        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "nip": { "type": "string", "maxLength": 40 },
-        "email": { "type": "string", "maxLength": 120 },
-        "peran": { "type": "string", "enum": ["admin", "guru_kelas", "guru_mapel"] },
-        "kelasIds": { "type": "array" },
-        "mapelCodes": { "type": "array" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "peran": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "guru_kelas",
+            "guru_mapel"
+          ]
+        },
+        "kelasIds": {
+          "type": "array"
+        },
+        "mapelCodes": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "nama", "email", "peran", "updatedAt"]
+      "required": [
+        "id",
+        "nama",
+        "email",
+        "peran",
+        "updatedAt"
+      ]
     },
     "Student": {
       "title": "Student",
       "description": "Data induk peserta didik SD Anak Saleh.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "nis": { "type": "string", "minLength": 1, "maxLength": 30 },
-        "nisn": { "type": "string", "minLength": 1, "maxLength": 30 },
-        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "jenisKelamin": { "type": "string", "enum": ["L", "P"] },
-        "tempatLahir": { "type": "string", "maxLength": 80 },
-        "tanggalLahir": { "type": "string", "maxLength": 40 },
-        "agama": { "type": "string", "maxLength": 40 },
-        "pendidikanSebelumnya": { "type": "string", "maxLength": 100 },
-        "alamat": { "type": "string", "maxLength": 240 },
-        "namaAyah": { "type": "string", "maxLength": 120 },
-        "namaIbu": { "type": "string", "maxLength": 120 },
-        "pekerjaanAyah": { "type": "string", "maxLength": 80 },
-        "pekerjaanIbu": { "type": "string", "maxLength": 80 },
-        "alamatOrtu": { "type": "string", "maxLength": 240 },
-        "namaWali": { "type": "string", "maxLength": 120 },
-        "pekerjaanWali": { "type": "string", "maxLength": 80 },
-        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "namaKelas": { "type": "string", "maxLength": 40 },
-        "fase": { "type": "string", "enum": ["A", "B", "C"] },
-        "userEmail": { "type": "string", "maxLength": 120 },
-        "studentUid": { "type": "string", "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "nisn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "jenisKelamin": {
+          "type": "string",
+          "enum": [
+            "L",
+            "P"
+          ]
+        },
+        "tempatLahir": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tanggalLahir": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "agama": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "pendidikanSebelumnya": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "alamat": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "namaAyah": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "namaIbu": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pekerjaanAyah": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pekerjaanIbu": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "alamatOrtu": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "namaWali": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pekerjaanWali": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaKelas": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "fase": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "nis", "nisn", "nama", "jenisKelamin", "classId", "namaKelas", "fase", "updatedAt"]
+      "required": [
+        "id",
+        "nis",
+        "nisn",
+        "nama",
+        "jenisKelamin",
+        "classId",
+        "namaKelas",
+        "fase",
+        "updatedAt"
+      ]
     },
     "Assessment": {
       "title": "Assessment",
       "description": "Nilai Asesmen Sumatif TP1-TP10, SAS, Nilai Akhir, dan Capaian Kompetensi per siswa dan mapel.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "studentEmail": { "type": "string", "maxLength": 120 },
-        "studentUid": { "type": "string", "maxLength": 128 },
-        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 30 },
-        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 20 },
-        "semester": { "type": "string", "enum": ["1", "2"] },
-        "tpScores": { "type": "array" },
-        "sasScore": { "type": "number" },
-        "nilaiAkhir": { "type": "number" },
-        "deskripsiTertinggi": { "type": "string", "maxLength": 600 },
-        "deskripsiPerluBimbingan": { "type": "string", "maxLength": 600 },
-        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "tahunAjaran": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "semester": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2"
+          ]
+        },
+        "tpScores": {
+          "type": "array"
+        },
+        "sasScore": {
+          "type": "number"
+        },
+        "nilaiAkhir": {
+          "type": "number"
+        },
+        "deskripsiTertinggi": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "deskripsiPerluBimbingan": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "teacherUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "studentId", "classId", "subjectCode", "tahunAjaran", "semester", "tpScores", "sasScore", "nilaiAkhir", "teacherUid", "updatedAt"]
+      "required": [
+        "id",
+        "studentId",
+        "classId",
+        "subjectCode",
+        "tahunAjaran",
+        "semester",
+        "tpScores",
+        "sasScore",
+        "nilaiAkhir",
+        "teacherUid",
+        "updatedAt"
+      ]
     },
     "HomeroomRecord": {
       "title": "HomeroomRecord",
       "description": "Data ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan keputusan kenaikan kelas.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "studentEmail": { "type": "string", "maxLength": 120 },
-        "studentUid": { "type": "string", "maxLength": 128 },
-        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 20 },
-        "semester": { "type": "string", "enum": ["1", "2"] },
-        "sakit": { "type": "number" },
-        "izin": { "type": "number" },
-        "alpha": { "type": "number" },
-        "catatanWaliKelas": { "type": "string", "maxLength": 1000 },
-        "keputusanNaikKelas": { "type": "string", "maxLength": 120 },
-        "ekstrakurikuler": { "type": "array" },
-        "waliKelasUid": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tahunAjaran": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "semester": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2"
+          ]
+        },
+        "sakit": {
+          "type": "number"
+        },
+        "izin": {
+          "type": "number"
+        },
+        "alpha": {
+          "type": "number"
+        },
+        "catatanWaliKelas": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "keputusanNaikKelas": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "ekstrakurikuler": {
+          "type": "array"
+        },
+        "waliKelasUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "studentId", "classId", "tahunAjaran", "semester", "sakit", "izin", "alpha", "ekstrakurikuler", "waliKelasUid", "updatedAt"]
+      "required": [
+        "id",
+        "studentId",
+        "classId",
+        "tahunAjaran",
+        "semester",
+        "sakit",
+        "izin",
+        "alpha",
+        "ekstrakurikuler",
+        "waliKelasUid",
+        "updatedAt"
+      ]
     },
     "SchoolTenant": {
       "title": "SchoolTenant",
       "description": "Registri lisensi dan konfigurasi Firebase publik per sekolah (BYO-Firebase).",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "schoolCode": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "namaSekolah": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "npsn": { "type": "string", "maxLength": 20 },
-        "kota": { "type": "string", "maxLength": 80 },
-        "status": { "type": "string", "enum": ["active", "suspended"] },
-        "expiresAt": { "type": "string", "minLength": 8, "maxLength": 20 },
-        "planLabel": { "type": "string", "maxLength": 40 },
-        "firebaseConfig": { "type": "object" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schoolCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaSekolah": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "npsn": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "kota": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "planLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "firebaseConfig": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["id", "schoolCode", "namaSekolah", "status", "expiresAt", "firebaseConfig", "updatedAt"]
+      "required": [
+        "id",
+        "schoolCode",
+        "namaSekolah",
+        "status",
+        "expiresAt",
+        "firebaseConfig",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/schoolSettings/{settingId}": {
-      "schema": { "$ref": "#/entities/SchoolSetting" },
+      "schema": {
+        "$ref": "#/entities/SchoolSetting"
+      },
       "description": "Identitas sekolah SD Anak Saleh dan konfigurasi semester aktif."
     },
     "/admins/{uid}": {
-      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "schema": {
+        "$ref": "#/entities/AdminRegistry"
+      },
       "description": "Daftar UID admin terpercaya."
     },
     "/users/{uid}": {
-      "schema": { "$ref": "#/entities/UserProfile" },
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
       "description": "Profil pengguna terautentikasi dan peran RBAC."
     },
     "/roleInvites/{inviteId}": {
-      "schema": { "$ref": "#/entities/RoleInvite" },
+      "schema": {
+        "$ref": "#/entities/RoleInvite"
+      },
       "description": "Penugasan peran berbasis email oleh administrator."
     },
     "/classes/{classId}": {
-      "schema": { "$ref": "#/entities/SchoolClass" },
+      "schema": {
+        "$ref": "#/entities/SchoolClass"
+      },
       "description": "Daftar kelas dan wali kelas SD Anak Saleh."
     },
     "/subjects/{subjectId}": {
-      "schema": { "$ref": "#/entities/Subject" },
-      "description": "Daftar mata pelajaran Kurikulum Merdeka dan TP."
+      "schema": {
+        "$ref": "#/entities/Subject"
+      },
+      "description": "Daftar mata pelajaran Kurikulum  dan TP."
     },
     "/teachers/{teacherId}": {
-      "schema": { "$ref": "#/entities/Teacher" },
+      "schema": {
+        "$ref": "#/entities/Teacher"
+      },
       "description": "Data guru kelas dan guru mata pelajaran."
     },
     "/students/{studentId}": {
-      "schema": { "$ref": "#/entities/Student" },
+      "schema": {
+        "$ref": "#/entities/Student"
+      },
       "description": "Data peserta didik SD Anak Saleh."
     },
     "/assessments/{assessmentId}": {
-      "schema": { "$ref": "#/entities/Assessment" },
+      "schema": {
+        "$ref": "#/entities/Assessment"
+      },
       "description": "Nilai Asesmen Sumatif TP1-TP10 dan SAS per siswa dan mata pelajaran."
     },
     "/homeroomRecords/{recordId}": {
-      "schema": { "$ref": "#/entities/HomeroomRecord" },
+      "schema": {
+        "$ref": "#/entities/HomeroomRecord"
+      },
       "description": "Ekstrakurikuler, absensi, dan catatan wali kelas."
     },
     "/schoolTenants/{schoolCode}": {
-      "schema": { "$ref": "#/entities/SchoolTenant" },
+      "schema": {
+        "$ref": "#/entities/SchoolTenant"
+      },
       "description": "Registri lisensi terpusat dan konfigurasi koneksi Firebase milik masing-masing sekolah."
     }
   }

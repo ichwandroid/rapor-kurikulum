@@ -7,7 +7,7 @@ export function SchoolCrest({ className = 'h-12 w-12' }: { className?: string })
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="Lambang Sistem Rapor Kurikulum Merdeka"
+      aria-label="Lambang Sistem Rapor Kurikulum "
     >
       <path
         d="M60 8L104 26V58C104 84.5 85.2 103.8 60 112C34.8 103.8 16 84.5 16 58V26L60 8Z"

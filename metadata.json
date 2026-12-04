@@ -1,6 +1,8 @@
 {
-  "name": "Rapor Kurikulum Merdeka SD Anak Saleh",
-  "description": "Sistem Manajemen Rapor Hasil Belajar Kurikulum Merdeka SD Anak Saleh berbasis Firebase, Excel, dan Cetak Rapor PDF.",
+  "name": "Rapor Kurikulum  SD Anak Saleh",
+  "description": "Sistem Manajemen Rapor Hasil Belajar Kurikulum  SD Anak Saleh berbasis Firebase, Excel, dan Cetak Rapor PDF.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

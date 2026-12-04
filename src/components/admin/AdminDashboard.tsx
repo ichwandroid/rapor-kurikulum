@@ -339,7 +339,7 @@ export function AdminDashboard({
             Dashboard Administrator Rapor
           </h1>
           <p className="text-sm text-slate-500">
-            Kelola master data siswa, rombongan belajar, guru, mapping 12 mata pelajaran Kurikulum Merdeka, dan import/export Excel.
+            Kelola master data siswa, rombongan belajar, guru, mapping 12 mata pelajaran Kurikulum , dan import/export Excel.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -539,7 +539,7 @@ export function AdminDashboard({
                   Daftar Rombongan Belajar &amp; Wali Kelas
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Pengaturan kelas, fase Kurikulum Merdeka (A/B/C), dan wali kelas penanggung jawab rapor.
+                  Pengaturan kelas, fase Kurikulum  (A/B/C), dan wali kelas penanggung jawab rapor.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1281,7 +1281,7 @@ export function AdminDashboard({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Fase Kurikulum Merdeka</Label>
+                  <Label>Fase Kurikulum </Label>
                   <select
                     value={editingClass.fase}
                     onChange={(e) =>

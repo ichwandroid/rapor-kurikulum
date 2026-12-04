@@ -10,7 +10,7 @@ import {
 import { buildAssessmentId, buildHomeroomId, computeNilaiAkhir, generateCapaianDeskripsi } from './utils';
 
 export const DEFAULT_SCHOOL_SETTING: SchoolSetting = {
-  namaSekolah: 'Sekolah Dasar Kurikulum Merdeka',
+  namaSekolah: 'Sekolah Dasar Kurikulum ',
   npsn: '-',
   alamat: 'Alamat Sekolah',
   kelurahan: '-',

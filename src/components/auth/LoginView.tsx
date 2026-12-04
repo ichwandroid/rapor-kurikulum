@@ -31,10 +31,10 @@ export function LoginView() {
   const [showSchoolPicker, setShowSchoolPicker] = useState(false);
   const [schoolCodeInput, setSchoolCodeInput] = useState('');
 
-  const schoolDisplayName = activeTenant?.namaSekolah || 'Sistem Rapor Kurikulum Merdeka';
+  const schoolDisplayName = activeTenant?.namaSekolah || 'Sistem Rapor Kurikulum ';
   const schoolBadgeText = activeTenant
     ? activeTenant.namaSekolah
-    : 'Portal Pusat · Sistem Rapor Kurikulum Merdeka';
+    : 'Portal Pusat · Sistem Rapor Kurikulum ';
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export function LoginView() {
             <p className="text-base font-semibold tracking-tight">{schoolDisplayName}</p>
             <p className="text-xs text-emerald-200">
               {activeTenant
-                ? 'Sistem Rapor Kurikulum Merdeka'
+                ? 'Sistem Rapor Kurikulum '
                 : 'Platform Asesmen & Rapor Digital Terpadu'}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function LoginView() {
             Manajemen Asesmen dan Rapor Hasil Belajar Terpadu
           </h1>
           <p className="text-sm text-emerald-100/90 leading-relaxed max-w-lg">
-            Platform resmi pengelolaan nilai sumatif, asesmen akhir semester (SAS), leger wali kelas, catatan ekstrakurikuler, hingga pencetakan rapor PDF standar Kurikulum Merdeka.
+            Platform resmi pengelolaan nilai sumatif, asesmen akhir semester (SAS), leger wali kelas, catatan ekstrakurikuler, hingga pencetakan rapor PDF standar Kurikulum .
           </p>
 
           <div className="rounded-xl border border-emerald-800/80 bg-emerald-900/50 p-6 grid grid-cols-3 gap-4">
@@ -223,7 +223,7 @@ export function LoginView() {
             </>
           ) : (
             <>
-              <span>Kurikulum Merdeka</span>
+              <span>Kurikulum </span>
               <span aria-hidden="true">·</span>
               <span>Fase A, B &amp; C</span>
               <span aria-hidden="true">·</span>
@@ -245,7 +245,7 @@ export function LoginView() {
               <div>
                 <p className="text-sm font-semibold text-slate-900">{schoolDisplayName}</p>
                 <p className="text-xs text-slate-500">
-                  {activeTenant ? 'Sistem Rapor Kurikulum Merdeka' : 'Platform Asesmen & Rapor Digital'}
+                  {activeTenant ? 'Sistem Rapor Kurikulum ' : 'Platform Asesmen & Rapor Digital'}
                 </p>
               </div>
             </div>

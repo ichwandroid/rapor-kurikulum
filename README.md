@@ -1,6 +1,6 @@
-# Sistem Rapor Kurikulum Merdeka (BYO-Firebase)
+# Sistem Rapor Kurikulum  (BYO-Firebase)
 
-Aplikasi web manajemen **Rapor Kurikulum Merdeka** untuk jenjang Sekolah Dasar (Fase A, B, dan C) berbasis **React + TypeScript + Tailwind CSS + Firebase Modular SDK**.
+Aplikasi web manajemen **Rapor Kurikulum ** untuk jenjang Sekolah Dasar (Fase A, B, dan C) berbasis **React + TypeScript + Tailwind CSS + Firebase Modular SDK**.
 
 Aplikasi ini menggunakan arsitektur **1 Hosting Pusat + Bring Your Own Firebase (BYO-Firebase)**:
 - **1 Sumber Kode & 1 Hosting Pusat:** Memudahkan Anda merilis pembaruan fitur sekaligus untuk seluruh sekolah.
@@ -21,7 +21,7 @@ Aplikasi ini menggunakan arsitektur **1 Hosting Pusat + Bring Your Own Firebase 
 ### 2. Administrator Sekolah
 - **Data Siswa:** CRUD peserta didik, pencarian & filter kelas, serta modal **Import/Export Excel** lengkap dengan unduhan template resmi dan pratinjau data sebelum disimpan.
 - **Kelas & Wali Kelas:** Pengaturan rombongan belajar lintas **Fase A (Kelas I–II), Fase B (Kelas III–IV), dan Fase C (Kelas V–VI)**.
-- **Mapping Mata Pelajaran & TP:** Pengaturan 12 mata pelajaran Kurikulum Merdeka (PABP, Pendidikan Pancasila, Bahasa Indonesia, Matematika, IPAS, PJOK, Seni Musik/Rupa/Tari/Teater, Bahasa Inggris, Bahasa Jawa) beserta deskripsi Tujuan Pembelajaran.
+- **Mapping Mata Pelajaran & TP:** Pengaturan 12 mata pelajaran Kurikulum  (PABP, Pendidikan Pancasila, Bahasa Indonesia, Matematika, IPAS, PJOK, Seni Musik/Rupa/Tari/Teater, Bahasa Inggris, Bahasa Jawa) beserta deskripsi Tujuan Pembelajaran.
 - **Guru & Akses Peran:** Kelola data guru dan undangan hak akses (`admin`, `guru_kelas`, `guru_mapel`, `siswa`).
 - **Inisialisasi Data Contoh:** Tombol cepat untuk mengisi data contoh lengkap di semua fase saat uji coba.
 

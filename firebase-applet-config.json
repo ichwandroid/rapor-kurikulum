@@ -1,11 +1,11 @@
 {
-  "projectId": "silken-catcher-g2w8r",
-  "appId": "1:1039471272640:web:a99485605bb359b6168325",
-  "apiKey": "AIzaSyAlrPy_1IoesJPppXd-G4DNBT4X03rRAcg",
-  "authDomain": "silken-catcher-g2w8r.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-32884790-afb4-4fef-b723-4b37d7e3d2d3",
-  "storageBucket": "silken-catcher-g2w8r.firebasestorage.app",
-  "messagingSenderId": "1039471272640",
+  "projectId": "rapor-kurikulum",
+  "appId": "1:983058284499:web:1089a3ff03b071f586f926",
+  "apiKey": "AIzaSyDcVPjRXiBxwZq7PwLC85kCNGiQeCh_K_g",
+  "authDomain": "rapor-kurikulum.firebaseapp.com",
+  "firestoreDatabaseId": "",
+  "storageBucket": "rapor-kurikulum.firebasestorage.app",
+  "messagingSenderId": "983058284499",
   "measurementId": "",
   "oAuthClientId": "1039471272640-9inttahbs5dfgknsd8qq95dj9hio8bia.apps.googleusercontent.com",
   "recaptchaSiteKey": ""

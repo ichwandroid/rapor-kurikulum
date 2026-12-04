@@ -132,9 +132,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (activeTenant && tenantStatus === 'active') {
-      document.title = `Sistem Rapor Kurikulum Merdeka — ${activeTenant.namaSekolah}`;
+      document.title = `Sistem Rapor Kurikulum  — ${activeTenant.namaSekolah}`;
     } else {
-      document.title = 'Sistem Rapor Kurikulum Merdeka';
+      document.title = 'Sistem Rapor Kurikulum ';
     }
   }, [activeTenant, tenantStatus]);
 

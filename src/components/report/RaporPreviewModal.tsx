@@ -123,7 +123,7 @@ export function RaporPreviewModal({
                   SEKOLAH DASAR (SD)
                 </p>
                 <p className="text-sm font-medium text-slate-600 uppercase tracking-widest pt-1">
-                  KURIKULUM MERDEKA
+                  KURIKULUM 
                 </p>
               </div>
             </div>

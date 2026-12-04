@@ -1,4 +1,4 @@
-# Security Specification — Rapor Kurikulum Merdeka (SD Anak Saleh)
+# Security Specification — Rapor Kurikulum  (SD Anak Saleh)
 
 ## 1. Data Invariants
 1. **Identity & Role Integrity**: `users/{uid}` documents can only have `uid == request.auth.uid` on self-creation, and non-admins can only self-register with `role == 'siswa'` unless matched to an admin-created `roleInvites` entry with verified email. Role escalation by non-admins is strictly blocked.

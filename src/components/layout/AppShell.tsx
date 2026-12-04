@@ -81,7 +81,7 @@ export function AppShell({
             <SchoolCrest className="h-10 w-10 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-900 truncate">
-                {activeTenant ? activeTenant.namaSekolah : 'Rapor Kurikulum Merdeka'}
+                {activeTenant ? activeTenant.namaSekolah : 'Rapor Kurikulum '}
               </p>
               <p className="text-xs text-slate-500 truncate">
                 {activeTenant
@@ -192,7 +192,7 @@ export function AppShell({
         <header className="no-print bg-white border-b border-slate-200 px-6 lg:px-8 h-16 flex items-center justify-between gap-8 shrink-0">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <span className="font-semibold text-slate-900 whitespace-nowrap">
-              Sistem Rapor Kurikulum Merdeka
+              Sistem Rapor Kurikulum 
             </span>
             <span className="text-slate-300" aria-hidden="true">/</span>
             <span className="text-slate-600 truncate">

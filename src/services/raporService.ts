@@ -51,7 +51,7 @@ export async function saveSchoolSetting(setting: SchoolSetting): Promise<void> {
   const path = 'schoolSettings/active';
   try {
     const payload = {
-      namaSekolah: clampString(setting.namaSekolah, FIELD_LIMITS.NAME_MAX) || 'Sekolah Kurikulum Merdeka',
+      namaSekolah: clampString(setting.namaSekolah, FIELD_LIMITS.NAME_MAX) || 'Sekolah Kurikulum ',
       npsn: clampString(setting.npsn, 20),
       alamat: clampString(setting.alamat, FIELD_LIMITS.ADDR_MAX),
       kelurahan: clampString(setting.kelurahan, 80),

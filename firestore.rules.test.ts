@@ -1,5 +1,5 @@
 /**
- * Security Rules Test Specification for Rapor Kurikulum Merdeka SD Anak Saleh.
+ * Security Rules Test Specification for Rapor Kurikulum  SD Anak Saleh.
  * Verifies the "Dirty Dozen" adversarial payloads are rejected with PERMISSION_DENIED.
  */
 
