@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, CheckCircle2, Lock, Mail, RefreshCw, ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Mail, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
@@ -16,17 +16,14 @@ export function LoginView() {
     accessDeniedReason,
     loginWithGoogle,
     loginWithEmail,
-    registerWithEmail,
     resendVerificationEmail,
     refreshAuthState,
     logout,
   } = useAuth();
 
   const { activeTenant } = useTenant();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [providerHelpNeeded, setProviderHelpNeeded] = useState(false);
 
@@ -52,18 +49,8 @@ export function LoginView() {
     setSubmitting(true);
     setProviderHelpNeeded(false);
     try {
-      if (mode === 'login') {
-        await loginWithEmail(email, password);
-        toast.success('Berhasil masuk ke sistem.');
-      } else {
-        if (!displayName.trim()) {
-          toast.error('Masukkan nama lengkap Anda.');
-          setSubmitting(false);
-          return;
-        }
-        await registerWithEmail(email, password, displayName);
-        toast.success('Akun dibuat. Silakan verifikasi email Anda melalui tautan yang dikirim.');
-      }
+      await loginWithEmail(email, password);
+      toast.success('Berhasil masuk ke sistem.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('auth/operation-not-allowed')) {
@@ -71,10 +58,6 @@ export function LoginView() {
         toast.error('Provider Email/Password belum diaktifkan di Firebase Console.');
       } else if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
         toast.error('Email atau kata sandi tidak sesuai.');
-      } else if (msg.includes('auth/email-already-in-use')) {
-        toast.error('Email sudah terdaftar. Silakan masuk.');
-      } else if (msg.includes('auth/weak-password')) {
-        toast.error('Kata sandi minimal 6 karakter.');
       } else {
         toast.error('Gagal autentikasi. Silakan periksa kembali kredensial Anda.');
       }
@@ -282,32 +265,11 @@ export function LoginView() {
               </div>
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-              {mode === 'login' ? 'Masuk ke Portal Rapor' : 'Pendaftaran Akun Baru'}
+              Masuk ke Portal Rapor
             </h2>
             <p className="text-sm text-slate-500">
               Gunakan akun Google sekolah atau kredensial Email &amp; Kata Sandi Anda.
             </p>
-          </div>
-
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setMode('login')}
-              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('register')}
-              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Daftar Akun
-            </button>
           </div>
 
           <Button
@@ -345,19 +307,6 @@ export function LoginView() {
           </div>
 
           <form onSubmit={handleAuthSubmit} className="space-y-4">
-            {mode === 'register' && (
-              <div className="space-y-1.5">
-                <Label htmlFor="login-name">Nama Lengkap</Label>
-                <Input
-                  id="login-name"
-                  type="text"
-                  placeholder="Contoh: Budi Santoso, S.Pd."
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  required
-                />
-              </div>
-            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="login-email">Alamat Email</Label>
@@ -396,17 +345,8 @@ export function LoginView() {
             )}
 
             <Button type="submit" className="w-full h-11" disabled={submitting}>
-              {mode === 'login' ? (
-                <>
-                  Masuk ke Dashboard
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              ) : (
-                <>
-                  Buat Akun &amp; Kirim Verifikasi
-                  <UserPlus className="h-4 w-4" />
-                </>
-              )}
+              Masuk ke Dashboard
+              <ArrowRight className="h-4 w-4" />
             </Button>
           </form>
 
