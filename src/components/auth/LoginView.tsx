@@ -257,9 +257,9 @@ export function LoginView() {
             </Button>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-slate-200/90" />
-              <span className="shrink-0 mx-3 text-xs text-slate-500">atau Email &amp; Kata Sandi</span>
-              <div className="flex-grow border-t border-slate-200/90" />
+              <div className="flex-grow border-t border-slate-500" />
+              <span className="shrink-0 mx-3 text-xs text-slate-500">Email &amp; Kata Sandi</span>
+              <div className="flex-grow border-t border-slate-500" />
             </div>
 
             <form onSubmit={handleAuthSubmit} className="space-y-4">
