@@ -219,7 +219,7 @@ export function AppShell({
                       <p className="font-mono text-[11px] text-[#5f6368] truncate">
                         DB: {activeTenant.firebaseConfig.projectId}
                       </p>
-                      <button
+                      {/* <button
                         type="button"
                         onClick={async () => {
                           setAccountMenuOpen(false);
@@ -229,7 +229,7 @@ export function AppShell({
                         className="text-[#1a73e8] hover:underline font-medium cursor-pointer"
                       >
                         Kembali ke Portal Pusat
-                      </button>
+                      </button> */}
                     </div>
                   )}
 
