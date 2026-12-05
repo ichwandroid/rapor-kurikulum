@@ -236,7 +236,7 @@ export function DapodikSyncModal({
               </div>
               <div className="space-y-1 sm:col-span-3">
                 <Label htmlFor="dapodik-url" className="text-xs">
-                  Alamat Server Dapodik (ubah jika Dapodik ada di PC lain dalam 1 jaringan LAN)
+                  Alamat Server Dapodik (mis. http://localhost:5774 atau http://server-tu:5774)
                 </Label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <Input
