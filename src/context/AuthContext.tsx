@@ -3,6 +3,7 @@ import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -21,7 +22,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
 import { clampString, sanitizeId } from '../lib/utils';
-import { RoleInvite, Student, UserProfile, UserRole } from '../types/rapor';
+import { RoleInvite, Student, Teacher, UserProfile, UserRole } from '../types/rapor';
 import { useTenant } from './TenantContext';
 
 export type AccessDeniedReason = 'unregistered' | 'inactive' | null;
@@ -36,7 +37,8 @@ interface AuthContextValue {
   accessDeniedReason: AccessDeniedReason;
   loginWithGoogle: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  registerWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
+  registerWithEmail: (email: string, password: string, displayName?: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
   refreshAuthState: () => Promise<void>;
   logout: () => Promise<void>;
@@ -57,6 +59,17 @@ async function findMatchingInvite(emailLower: string): Promise<RoleInvite | null
     const q = query(collection(db, 'roleInvites'), where('email', '==', emailLower));
     const snap = await getDocs(q);
     return snap.empty ? null : (snap.docs[0].data() as RoleInvite);
+  } catch {
+    return null;
+  }
+}
+
+async function findMatchingTeacher(emailLower: string): Promise<Teacher | null> {
+  if (!emailLower) return null;
+  try {
+    const q = query(collection(db, 'teachers'), where('email', '==', emailLower));
+    const snap = await getDocs(q);
+    return snap.empty ? null : (snap.docs[0].data() as Teacher);
   } catch {
     return null;
   }
@@ -138,12 +151,13 @@ async function resolveOrCreateUserProfile(
       return { profile: null, deniedReason: null };
     }
 
-    // Check if an admin pre-assigned a role invite for this email
+    // Check if an admin pre-assigned a role invite or registered this email in Master Data Guru
     const matchedInvite = await findMatchingInvite(emailLower);
+    const matchedTeacher = !matchedInvite ? await findMatchingTeacher(emailLower) : null;
 
     // On partner school Firebase projects, verify if this user is the school's bootstrapped admin in firestore.rules
     let verifiedProjectAdmin = isBootstrappedCentral;
-    if (!verifiedProjectAdmin && !matchedInvite) {
+    if (!verifiedProjectAdmin && !matchedInvite && !matchedTeacher) {
       try {
         const adminRef = doc(db, 'admins', firebaseUser.uid);
         await setDoc(adminRef, {
@@ -158,18 +172,25 @@ async function resolveOrCreateUserProfile(
     }
 
     const matchedStudent =
-      !verifiedProjectAdmin && !matchedInvite
+      !verifiedProjectAdmin && !matchedInvite && !matchedTeacher
         ? await findMatchingStudent(firebaseUser.uid, emailLower)
         : null;
 
-    // Reject completely unregistered users (no admin, no roleInvite, no linked student, no custom claim)
-    if (!verifiedProjectAdmin && !matchedInvite && !matchedStudent && !hasValidClaimRole) {
+    // Reject completely unregistered users (no admin, no roleInvite, no teacher, no linked student, no custom claim)
+    if (
+      !verifiedProjectAdmin &&
+      !matchedInvite &&
+      !matchedTeacher &&
+      !matchedStudent &&
+      !hasValidClaimRole
+    ) {
       return { profile: null, deniedReason: 'unregistered' };
     }
 
     const resolvedRole: UserRole = verifiedProjectAdmin
       ? 'admin'
       : matchedInvite?.role ||
+        matchedTeacher?.peran ||
         (matchedStudent ? 'siswa' : (tokenClaimRole as UserRole));
 
     const newProfile: UserProfile = {
@@ -177,6 +198,7 @@ async function resolveOrCreateUserProfile(
       email: clampString(emailLower, 120),
       displayName: clampString(
         matchedInvite?.displayName ||
+          matchedTeacher?.nama ||
           matchedStudent?.nama ||
           firebaseUser.displayName ||
           emailLower.split('@')[0] ||
@@ -184,10 +206,14 @@ async function resolveOrCreateUserProfile(
         120
       ),
       role: resolvedRole,
-      assignedClassIds: matchedInvite?.assignedClassIds || [],
-      assignedSubjectCodes: matchedInvite?.assignedSubjectCodes || [],
+      ...(matchedTeacher?.nip ? { nip: clampString(matchedTeacher.nip, 40) } : {}),
+      assignedClassIds: matchedInvite?.assignedClassIds || matchedTeacher?.kelasIds || [],
+      assignedSubjectCodes: matchedInvite?.assignedSubjectCodes || matchedTeacher?.mapelCodes || [],
       studentId: matchedInvite?.studentId || matchedStudent?.id || '',
       ...(matchedInvite ? { inviteId: matchedInvite.id } : {}),
+      ...(matchedTeacher && !matchedInvite && !verifiedProjectAdmin
+        ? { teacherId: matchedTeacher.id }
+        : {}),
       isActive: true,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -282,17 +308,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const registerWithEmail = async (email: string, password: string, displayName: string) => {
+  const registerWithEmail = async (email: string, password: string, displayName?: string) => {
     setLoading(true);
     try {
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      await updateProfile(cred.user, { displayName: displayName.trim() });
+      const cleanEmail = email.trim().toLowerCase();
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      if (displayName && displayName.trim()) {
+        await updateProfile(cred.user, { displayName: displayName.trim() });
+      }
       await sendEmailVerification(cred.user);
       await syncUser(cred.user);
     } catch (error) {
       setLoading(false);
       throw error;
     }
+  };
+
+  const resetPassword = async (email: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    await sendPasswordResetEmail(auth, cleanEmail);
   };
 
   const resendVerificationEmail = async () => {
@@ -330,6 +364,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginWithGoogle,
         loginWithEmail,
         registerWithEmail,
+        resetPassword,
         resendVerificationEmail,
         refreshAuthState,
         logout,

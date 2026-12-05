@@ -208,7 +208,7 @@ export async function parseStudentsExcel(
       classId: matchedClass.id,
       namaKelas: matchedClass.namaKelas,
       fase,
-      userEmail: clampString(String(r.Email_Siswa || '').trim(), 120),
+      userEmail: clampString(String(r.Email_Siswa || '').trim().toLowerCase(), 120),
     };
   });
 }
@@ -280,7 +280,7 @@ export async function parseTeachersExcel(file: File): Promise<Teacher[]> {
     .filter((r) => r.Nama_Guru || r.nama)
     .map((r) => {
       const nama = clampString(String(r.Nama_Guru || r.nama), 120);
-      const email = clampString(String(r.Email || r.email || ''), 120);
+      const email = clampString(String(r.Email || r.email || '').trim().toLowerCase(), 120);
       const roleRaw = String(r.Peran || r.peran || 'guru_mapel');
       const peran: Teacher['peran'] =
         roleRaw === 'admin' || roleRaw === 'guru_kelas' ? roleRaw : 'guru_mapel';

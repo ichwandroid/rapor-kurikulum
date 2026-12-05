@@ -171,7 +171,7 @@ export async function saveTeacher(item: Teacher): Promise<void> {
       uid: clampString(item.uid || '', FIELD_LIMITS.ID_MAX),
       nama: clampString(item.nama, FIELD_LIMITS.NAME_MAX),
       nip: clampString(item.nip || '', FIELD_LIMITS.SHORT_MAX),
-      email: clampString(item.email, FIELD_LIMITS.NAME_MAX),
+      email: clampString((item.email || '').trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
       peran: item.peran,
       kelasIds: (item.kelasIds || []).slice(0, FIELD_LIMITS.CLASS_LIST_MAX),
       mapelCodes: (item.mapelCodes || []).slice(0, FIELD_LIMITS.SUBJECT_LIST_MAX),
@@ -437,7 +437,7 @@ export async function saveRoleInvite(invite: RoleInvite): Promise<void> {
   try {
     await setDoc(doc(db, 'roleInvites', id), {
       id,
-      email: clampString(invite.email.toLowerCase(), FIELD_LIMITS.NAME_MAX),
+      email: clampString(invite.email.trim().toLowerCase(), FIELD_LIMITS.NAME_MAX),
       displayName: clampString(invite.displayName, FIELD_LIMITS.NAME_MAX),
       role: invite.role,
       assignedClassIds: (invite.assignedClassIds || []).slice(0, FIELD_LIMITS.CLASS_LIST_MAX),

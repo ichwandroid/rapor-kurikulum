@@ -246,7 +246,7 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'isActive', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
           'uid', 'email', 'displayName', 'role', 'nip', 'nisn', 'studentId',
-          'assignedClassIds', 'assignedSubjectCodes', 'inviteId', 'isActive', 'createdAt', 'updatedAt'
+          'assignedClassIds', 'assignedSubjectCodes', 'inviteId', 'teacherId', 'isActive', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
         && data.uid == docId
@@ -259,6 +259,7 @@ service cloud.firestore {
         && (!('assignedClassIds' in data) || isBoundedStringList(data.assignedClassIds, 12))
         && (!('assignedSubjectCodes' in data) || isBoundedStringList(data.assignedSubjectCodes, 20))
         && (!('inviteId' in data) || isBoundedString(data.inviteId, 128))
+        && (!('teacherId' in data) || isBoundedString(data.teacherId, 128))
         && data.isActive is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -473,7 +474,13 @@ service cloud.firestore {
             && isValidId(incoming().inviteId)
             && exists(/databases/$(database)/documents/roleInvites/$(incoming().inviteId))
             && get(/databases/$(database)/documents/roleInvites/$(incoming().inviteId)).data.email == request.auth.token.email
-            && get(/databases/$(database)/documents/roleInvites/$(incoming().inviteId)).data.role == incoming().role)
+            && get(/databases/$(database)/documents/roleInvites/$(incoming().inviteId)).data.role == incoming().role) ||
+          (isOwner(uid)
+            && ('teacherId' in incoming())
+            && isValidId(incoming().teacherId)
+            && exists(/databases/$(database)/documents/teachers/$(incoming().teacherId))
+            && get(/databases/$(database)/documents/teachers/$(incoming().teacherId)).data.email == request.auth.token.email
+            && get(/databases/$(database)/documents/teachers/$(incoming().teacherId)).data.peran == incoming().role)
         );
       allow update: if isVerified()
         && isValidId(uid)

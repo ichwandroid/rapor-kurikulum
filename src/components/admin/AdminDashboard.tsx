@@ -773,7 +773,7 @@ export function AdminDashboard({
                   Master Data Guru &amp; Tenaga Pendidik
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Data guru kelas dan guru mata pelajaran beserta daftar kelas &amp; mapel yang diampu.
+                  Setiap guru yang terdaftar di sini (dari Dapodik, import, atau tambah manual) otomatis diizinkan login sesuai email &amp; perannya via Google atau Aktivasi Akun Mandiri.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -883,10 +883,10 @@ export function AdminDashboard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">
-                  Otorisasi Peran Akun Firebase (RBAC)
+                  Otorisasi Peran Akun Tambahan (Opsional)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Daftarkan email guru atau siswa di sini agar saat pengguna masuk ke portal, peran RBAC otomatis terikat aman di Firestore.
+                  Email pada Master Data Guru di atas dan Email Siswa sudah aktif otomatis. Gunakan bagian ini hanya untuk akun tambahan/khusus (misalnya Admin tambahan atau penyesuaian peran).
                 </p>
               </div>
               <Button
@@ -1340,9 +1340,10 @@ export function AdminDashboard({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Email</Label>
+                  <Label>Email (untuk Login Google / Aktivasi Akun)</Label>
                   <Input
                     type="email"
+                    placeholder="nama@gmail.com / nama@belajar.id"
                     value={editingTeacher.email}
                     onChange={(e) =>
                       setEditingTeacher({ ...editingTeacher, email: e.target.value })
@@ -1831,6 +1832,8 @@ export function AdminDashboard({
         open={dapodikModalOpen}
         onOpenChange={setDapodikModalOpen}
         schoolSetting={schoolSetting}
+        subjects={subjects}
+        teachers={teachers}
         onRefresh={onRefresh}
       />
     </div>

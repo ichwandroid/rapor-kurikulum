@@ -170,6 +170,10 @@
           "type": "string",
           "maxLength": 128
         },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128
+        },
         "isActive": {
           "type": "boolean"
         },

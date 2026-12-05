@@ -38,6 +38,7 @@ export interface UserProfile {
   assignedClassIds?: string[];
   assignedSubjectCodes?: string[];
   inviteId?: string;
+  teacherId?: string;
   isActive: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;

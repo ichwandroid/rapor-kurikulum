@@ -4,6 +4,8 @@ import {
   SchoolClass,
   SchoolSetting,
   Student,
+  Subject,
+  SubjectGroup,
   Teacher,
 } from '../types/rapor';
 
@@ -208,7 +210,7 @@ export async function checkDapodikBridgeHealth(): Promise<boolean> {
 }
 
 async function fetchDapodikEndpoint(params: {
-  endpoint: 'getSekolah' | 'getRombonganBelajar' | 'getGtk' | 'getPesertaDidik';
+  endpoint: 'getSekolah' | 'getRombonganBelajar' | 'getGtk' | 'getPesertaDidik' | 'getPengguna';
   npsn: string;
   token: string;
   targetUrl: string;
@@ -269,6 +271,16 @@ function strVal(obj: Record<string, unknown>, ...keys: string[]): string {
   return '';
 }
 
+function extractValidEmail(...candidates: Array<string | undefined>): string {
+  for (const raw of candidates) {
+    const val = (raw || '').trim().toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      return val;
+    }
+  }
+  return '';
+}
+
 function resolveTingkatAndFase(row: Record<string, unknown>): {
   tingkat: number;
   fase: FaseKurikulum;
@@ -281,9 +293,107 @@ function resolveTingkatAndFase(row: Record<string, unknown>): {
   return { tingkat: clamped, fase };
 }
 
+function mapDapodikSubjectMeta(
+  namaRaw: string,
+  statusRaw: string,
+  fallbackOrder: number
+): { kode: string; nama: string; kelompok: SubjectGroup; urutan: number } {
+  const nama = namaRaw.trim();
+  const lower = nama.toLowerCase();
+  const statusLower = statusRaw.toLowerCase();
+
+  if (lower.includes('agama islam') || lower === 'pai' || lower.includes('pabp')) {
+    return { kode: 'PABP', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('agama kristen')) {
+    return { kode: 'PAK', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('agama katolik')) {
+    return { kode: 'PAKAT', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('agama hindu')) {
+    return { kode: 'PAH', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('agama buddha')) {
+    return { kode: 'PAB', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('agama khonghucu')) {
+    return { kode: 'PAKH', nama, kelompok: 'Wajib', urutan: 1 };
+  }
+  if (lower.includes('pancasila') || lower.includes('ppkn')) {
+    return { kode: 'PANCASILA', nama, kelompok: 'Wajib', urutan: 2 };
+  }
+  if (lower.includes('bahasa indonesia')) {
+    return { kode: 'BIND', nama, kelompok: 'Wajib', urutan: 3 };
+  }
+  if (lower === 'matematika' || lower.startsWith('matematika')) {
+    return { kode: 'MTK', nama, kelompok: 'Wajib', urutan: 4 };
+  }
+  if (lower.includes('ipas') || lower.includes('ilmu pengetahuan alam dan sosial')) {
+    return { kode: 'IPAS', nama, kelompok: 'Wajib', urutan: 5 };
+  }
+  if (lower.includes('ilmu pengetahuan alam') || lower === 'ipa') {
+    return { kode: 'IPA', nama, kelompok: 'Wajib', urutan: 5 };
+  }
+  if (lower.includes('ilmu pengetahuan sosial') || lower === 'ips') {
+    return { kode: 'IPS', nama, kelompok: 'Wajib', urutan: 6 };
+  }
+  if (lower.includes('jasmani') || lower.includes('pjok')) {
+    return { kode: 'PJOK', nama, kelompok: 'Wajib', urutan: 6 };
+  }
+  if (lower.includes('seni musik')) {
+    return { kode: 'SENI_MUSIK', nama, kelompok: 'Seni & Budaya', urutan: 7 };
+  }
+  if (lower.includes('seni tari')) {
+    return { kode: 'SENI_TARI', nama, kelompok: 'Seni & Budaya', urutan: 8 };
+  }
+  if (lower.includes('seni rupa')) {
+    return { kode: 'SENI_RUPA', nama, kelompok: 'Seni & Budaya', urutan: 9 };
+  }
+  if (lower.includes('seni teater')) {
+    return { kode: 'SENI_TEATER', nama, kelompok: 'Seni & Budaya', urutan: 10 };
+  }
+  if (lower.includes('seni budaya') || lower.includes('sbdp')) {
+    return { kode: 'SBDP', nama, kelompok: 'Seni & Budaya', urutan: 7 };
+  }
+  if (lower.includes('bahasa inggris')) {
+    return { kode: 'BING', nama, kelompok: 'Muatan Lokal', urutan: 11 };
+  }
+  if (lower.includes('bahasa jawa')) {
+    return { kode: 'BJAWA', nama, kelompok: 'Muatan Lokal', urutan: 12 };
+  }
+
+  const kelompok: SubjectGroup =
+    statusLower.includes('mulok') ||
+    statusLower.includes('lokal') ||
+    lower.includes('muatan lokal') ||
+    lower.includes('bahasa daerah') ||
+    lower.includes('bahasa sunda') ||
+    lower.includes('bahasa madura') ||
+    lower.includes('bahasa bali')
+      ? 'Muatan Lokal'
+      : lower.includes('seni')
+        ? 'Seni & Budaya'
+        : 'Wajib';
+
+  const slugCode = nama
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 24);
+
+  return {
+    kode: slugCode || `MAPEL_${fallbackOrder}`,
+    nama,
+    kelompok,
+    urutan: Math.min(50, Math.max(13, fallbackOrder)),
+  };
+}
+
 export interface DapodikSyncPreview {
   schoolSetting: SchoolSetting;
   classes: SchoolClass[];
+  subjects: Subject[];
   teachers: Teacher[];
   students: Student[];
 }
@@ -293,22 +403,46 @@ export async function pullDapodikPreview(params: {
   token: string;
   dapodikUrl: string;
   currentSetting: SchoolSetting;
+  currentSubjects?: Subject[];
+  currentTeachers?: Teacher[];
 }): Promise<DapodikSyncPreview> {
   const npsn = params.npsn.trim();
   const token = params.token.trim();
   const targetUrl = params.dapodikUrl.trim() || 'http://localhost:5774';
 
-  const [sekolahRows, rombelRows, gtkRows, pdRows] = await Promise.all([
+  const [sekolahRows, rombelRows, gtkRows, pdRows, penggunaRows] = await Promise.all([
     fetchDapodikEndpoint({ endpoint: 'getSekolah', npsn, token, targetUrl }),
     fetchDapodikEndpoint({ endpoint: 'getRombonganBelajar', npsn, token, targetUrl }),
     fetchDapodikEndpoint({ endpoint: 'getGtk', npsn, token, targetUrl }),
     fetchDapodikEndpoint({ endpoint: 'getPesertaDidik', npsn, token, targetUrl }),
+    fetchDapodikEndpoint({ endpoint: 'getPengguna', npsn, token, targetUrl }).catch(() => []),
   ]);
+
+  const penggunaEmailByPtkId = new Map<string, string>();
+  const penggunaEmailByPdId = new Map<string, string>();
+  const penggunaEmailByName = new Map<string, string>();
+
+  for (const row of penggunaRows) {
+    const email = extractValidEmail(
+      strVal(row, 'email', 'email_aktif', 'username', 'akun_belajar_id')
+    );
+    if (!email) continue;
+    const ptkId = strVal(row, 'ptk_id');
+    const pdId = strVal(row, 'peserta_didik_id');
+    const nama = strVal(row, 'nama').toLowerCase();
+    if (ptkId) penggunaEmailByPtkId.set(ptkId, email);
+    if (pdId) penggunaEmailByPdId.set(pdId, email);
+    if (nama && !penggunaEmailByName.has(nama)) penggunaEmailByName.set(nama, email);
+  }
 
   const sekolah = sekolahRows[0] || {};
   const gtkById = new Map<string, Record<string, unknown>>();
   let kepalaNama = '';
   let kepalaNip = '';
+
+  const teachersById = new Map<string, Teacher>();
+  const teacherByPtkId = new Map<string, Teacher>();
+  const existingTeachersById = new Map((params.currentTeachers || []).map((t) => [t.id, t]));
 
   const teachers: Teacher[] = [];
   for (const row of gtkRows) {
@@ -319,7 +453,11 @@ export async function pullDapodikPreview(params: {
 
     const jenisStr = strVal(row, 'jenis_ptk_id_str', 'jenis_ptk').toLowerCase();
     const nip = strVal(row, 'nip');
-    const emailRaw = strVal(row, 'email').toLowerCase();
+    const emailRaw = extractValidEmail(
+      strVal(row, 'email', 'email_aktif', 'username', 'akun_belajar_id'),
+      ptkId ? penggunaEmailByPtkId.get(ptkId) : '',
+      penggunaEmailByName.get(nama.toLowerCase())
+    );
     const id = sanitizeId(ptkId ? `gtk_${ptkId}` : `gtk_${nama.toLowerCase()}`);
 
     if (jenisStr.includes('kepala sekolah') && !kepalaNama) {
@@ -327,21 +465,34 @@ export async function pullDapodikPreview(params: {
       kepalaNip = nip;
     }
 
-    const peran: Teacher['peran'] = jenisStr.includes('kelas') ? 'guru_kelas' : 'guru_mapel';
-    teachers.push({
+    const existingTeacher = existingTeachersById.get(id);
+    const peran: Teacher['peran'] = jenisStr.includes('kelas')
+      ? 'guru_kelas'
+      : existingTeacher?.peran || 'guru_mapel';
+    const teacherObj: Teacher = {
       id,
       nama,
       nip,
-      email: emailRaw || `${id}@sekolah.sch.id`,
+      email: emailRaw || existingTeacher?.email || `${id}@belum-diisi.local`,
       peran,
-      kelasIds: [],
-      mapelCodes: [],
-    });
+      kelasIds: [...(existingTeacher?.kelasIds || [])],
+      mapelCodes: [...(existingTeacher?.mapelCodes || [])],
+    };
+    teachers.push(teacherObj);
+    teachersById.set(id, teacherObj);
+    if (ptkId) teacherByPtkId.set(ptkId, teacherObj);
   }
 
   const classes: SchoolClass[] = [];
   const rombelIdToClass = new Map<string, SchoolClass>();
   const rombelNameToClass = new Map<string, SchoolClass>();
+
+  const existingSubjectsByCode = new Map<string, Subject>();
+  for (const sub of params.currentSubjects || []) {
+    existingSubjectsByCode.set(sub.kode.toUpperCase(), sub);
+  }
+  const subjectMap = new Map<string, Subject>();
+  let customSubjectOrder = 13;
 
   for (const row of rombelRows) {
     const jenisRombel = strVal(row, 'jenis_rombel', 'jenis_rombel_str').toLowerCase();
@@ -377,7 +528,76 @@ export async function pullDapodikPreview(params: {
     classes.push(cls);
     if (rombelId) rombelIdToClass.set(rombelId, cls);
     rombelNameToClass.set(namaKelas.toLowerCase(), cls);
+
+    if (waliPtkId) {
+      const waliTeacher = teacherByPtkId.get(waliPtkId);
+      if (waliTeacher) {
+        const setKelas = new Set(waliTeacher.kelasIds || []);
+        setKelas.add(classId);
+        waliTeacher.kelasIds = Array.from(setKelas).slice(0, 12);
+      }
+    }
+
+    const pembelajaranList = Array.isArray(row.pembelajaran)
+      ? (row.pembelajaran as Record<string, unknown>[])
+      : [];
+
+    for (const pRow of pembelajaranList) {
+      if (!pRow || typeof pRow !== 'object') continue;
+      const rawMapelNama = strVal(pRow, 'nama_mata_pelajaran', 'mata_pelajaran_id_str');
+      if (!rawMapelNama) continue;
+
+      const statusStr = strVal(pRow, 'status_di_kurikulum_str', 'status_di_kurikulum');
+      const meta = mapDapodikSubjectMeta(rawMapelNama, statusStr, customSubjectOrder);
+      if (meta.urutan >= 13) customSubjectOrder += 1;
+
+      const existingExisting = existingSubjectsByCode.get(meta.kode);
+      let subjectObj = subjectMap.get(meta.kode);
+      if (!subjectObj) {
+        subjectObj = {
+          id: existingExisting?.id || sanitizeId(`mapel_${meta.kode}`),
+          kode: meta.kode,
+          nama: rawMapelNama.slice(0, 120),
+          kelompok: existingExisting?.kelompok || meta.kelompok,
+          urutan: existingExisting?.urutan || meta.urutan,
+          tpDescriptions:
+            existingExisting?.tpDescriptions?.length === 10
+              ? existingExisting.tpDescriptions
+              : Array.from(
+                  { length: 10 },
+                  (_, i) => existingExisting?.tpDescriptions?.[i] || ''
+                ),
+          activeClassIds: [...(existingExisting?.activeClassIds || [])],
+          ...(existingExisting?.guruMapelUids
+            ? { guruMapelUids: existingExisting.guruMapelUids }
+            : {}),
+        };
+        subjectMap.set(meta.kode, subjectObj);
+      }
+
+      if (!subjectObj.activeClassIds.includes(classId) && subjectObj.activeClassIds.length < 20) {
+        subjectObj.activeClassIds.push(classId);
+      }
+
+      const pengajarPtkId = strVal(pRow, 'ptk_id');
+      if (pengajarPtkId) {
+        const pengajar = teacherByPtkId.get(pengajarPtkId);
+        if (pengajar) {
+          const mapelSet = new Set(pengajar.mapelCodes || []);
+          mapelSet.add(meta.kode);
+          pengajar.mapelCodes = Array.from(mapelSet).slice(0, 20);
+
+          const kelasSet = new Set(pengajar.kelasIds || []);
+          kelasSet.add(classId);
+          pengajar.kelasIds = Array.from(kelasSet).slice(0, 12);
+        }
+      }
+    }
   }
+
+  const subjects = Array.from(subjectMap.values())
+    .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama))
+    .slice(0, 50);
 
   const fallbackClass = classes[0];
   const students: Student[] = [];
@@ -423,7 +643,10 @@ export async function pullDapodikPreview(params: {
       classId: matchedClass.id,
       namaKelas: matchedClass.namaKelas,
       fase: matchedClass.fase,
-      userEmail: strVal(row, 'email').toLowerCase(),
+      userEmail: extractValidEmail(
+        strVal(row, 'email', 'email_aktif', 'username'),
+        pdId ? penggunaEmailByPdId.get(pdId) : ''
+      ),
     });
   }
 
@@ -449,6 +672,7 @@ export async function pullDapodikPreview(params: {
   return {
     schoolSetting,
     classes,
+    subjects,
     teachers,
     students,
   };

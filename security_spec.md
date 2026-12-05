@@ -1,7 +1,7 @@
 # Security Specification — Rapor Kurikulum  (SD Anak Saleh)
 
 ## 1. Data Invariants
-1. **Identity & Role Integrity**: `users/{uid}` documents can only have `uid == request.auth.uid` on self-creation, and non-admins can only self-register with `role == 'siswa'` unless matched to an admin-created `roleInvites` entry with verified email. Role escalation by non-admins is strictly blocked.
+1. **Identity & Role Integrity**: `users/{uid}` documents can only have `uid == request.auth.uid` on self-creation, and non-admins can only self-register with `role == 'siswa'` unless matched to an admin-created `roleInvites` or `teachers` entry with verified email. Role escalation by non-admins is strictly blocked.
 2. **School Configuration Integrity**: `schoolSettings/{settingId}` can only be created or modified by verified administrators (`isAdmin()`).
 3. **Master Data Integrity**: `classes`, `subjects`, `teachers`, and `students` master records can only be created, updated, or deleted by verified administrators (`isAdmin()`).
 4. **Assessment Ownership & Bound Validation**: `assessments/{assessmentId}` requires valid `studentId`, `classId`, `subjectCode`, `tahunAjaran`, `semester`, `teacherUid == request.auth.uid`, bounded `tpScores` (max 10 numeric items), valid `sasScore` (-1..100), and `nilaiAkhir` (0..100). Only verified `guru_mapel`, `guru_kelas`, or `admin` may write assessments.
